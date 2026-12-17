@@ -1,0 +1,9 @@
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+# Client routes such as /chess stay on the app. Real files in dist/ are served first.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200

@@ -1,0 +1,14 @@
+import type { Manual } from '../../manual'
+
+export const riskManual: Manual = {
+  title: 'Risk',
+  sections: [
+    { id: 'goal', heading: 'Goal', body: ['Occupy every territory.'] },
+    { id: 'setup', heading: 'Setup', body: ['Three to six players divide the territories at random and place the rest of their armies one at a time: 35, 30, 25, or 20. Two players each get 40, and a neutral army of 40 holds the rest. The neutral only defends. Choose the classic world or a seeded random map. Random maps can be small, medium, or large, with a continent count you set. Regenerate previews a new seed before you start.'] },
+    { id: 'turn', heading: 'A turn', body: ['Place reinforcements: territories divided by 3, at least 3, plus a continent bonus if you hold every territory in it. Then attack, occupy what you capture, and fortify once along territories you hold, including across a sea lane.'] },
+    { id: 'dice', heading: 'Dice', body: ['The attacker rolls up to 3 dice and must leave one army behind. The defender rolls up to 2. Compare the highest dice. The defender wins ties. Fight it out continues until the territory falls or you cannot attack. Move in at least as many armies as the dice that survived the capturing roll.'] },
+    { id: 'cards', heading: 'Cards', body: ['Conquer at least one territory to draw a card. Three of a kind, or one of each, trade for 4, then 6, 8, 10, 12, 15, and then 5 more each time. A wild fills a set. If you own a territory on a traded card, it gets 2 armies. Eliminating a player takes their cards. With 5 or more cards at the start of your turn, or 6 or more just after an elimination, you must trade.'] },
+    { id: 'maps', heading: 'The maps', body: ['The classic world uses simplified real coastlines. Territories in a continent share borders. A sea lane is one short curve through open water between the two coasts, never a line across a third territory. Greenland to Iceland, Brazil to North Africa, and Siam to Indonesia are drawn that way. Alaska and Kamchatka meet around the back of the map. Each has a matching coral pill at its ocean edge: “← Kamchatka” beside Alaska and “Alaska →” beside Kamchatka. Tap or rest on either pill and both territories light up. If you select one of them to attack or fortify, the other lights up as a neighbor when it is a legal target. A random map uses the same curves. If two of its territories connect off the edge, they get the same pair of pills. The continent bonus grows with the continent’s size and the number of borders leaving it. The seed under the map rebuilds that same island.'] },
+    { id: 'controls', heading: 'Controls', body: ['Pass the device before cards are shown. Tap your territories to place armies. In battle, tap your territory, then the border you are attacking, then Roll or Fight it out. The score list shows card counts, not the cards themselves.'] },
+  ],
+}

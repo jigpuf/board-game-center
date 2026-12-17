@@ -1,0 +1,65 @@
+name: Build Mac app
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      # package.json build:mac already targets Intel (x64) and Apple Silicon (arm64).
+      # mac.target includes dmg and zip, and identity is null. CSC_IDENTITY_AUTO_DISCOVERY
+      # keeps the runner from picking up a signing certificate.
+      - name: Build unsigned Mac app
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: false
+        run: npm run build:mac
+
+      - name: List release files
+        run: ls -lh release
+
+      - name: Upload Mac artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: BoardGameCenter-mac
+          if-no-files-found: error
+          path: |
+            release/*.dmg
+            release/*.zip
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.ref_type == 'tag' && github.ref_name || 'v14' }}
+          name: "${{ github.ref_type == 'tag' && format('Board Game Center {0}', github.ref_name) || 'Board Game Center v14' }}"
+          target_commitish: ${{ github.sha }}
+          fail_on_unmatched_files: true
+          body: |
+            Board Game Center v14.
+
+            Intel Mac (x64) and Apple Silicon (arm64) builds are attached as `.dmg` and `.zip`. The x64 disk image is the Intel Mac download. The app is unsigned.
+
+            The first time you open it, macOS Gatekeeper may block it. Right-click the app and choose Open, then Open again. Or go to System Settings → Privacy & Security and click Open Anyway.
+
+            The unsigned iPad package, when this release was built from `main` or a `v*` tag, is `BoardGameCenter-v14-unsigned.ipa`.
+          files: |
+            release/*.dmg
+            release/*.zip
