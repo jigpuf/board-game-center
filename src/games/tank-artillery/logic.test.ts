@@ -1,0 +1,44 @@
+import { describe, expect, it } from 'vitest'
+import { carve, generateTerrain, resolveVolley, splashDamage, tankHeight, WEAPONS, type Tank } from '../../../board-game-center/games/tank-artillery/logic'
+
+function tanks(): Tank[] {
+  return [
+    { x: 20, hp: 100, score: 0, shots: ['single'], color: '#e4b15a', name: 'Ada' },
+    { x: 80, hp: 100, score: 0, shots: ['single'], color: '#d64545', name: 'Bea' },
+  ]
+}
+
+describe('tank artillery', () => {
+  it('lists a distinct arsenal and builds hills', () => {
+    expect(WEAPONS.length).toBeGreaterThanOrEqual(11)
+    expect(new Set(WEAPONS.map((weapon) => weapon.id)).size).toBe(WEAPONS.length)
+    const hills = generateTerrain(60, () => 0.4)
+    expect(hills).toHaveLength(60)
+    expect(Math.max(...hills) - Math.min(...hills)).toBeGreaterThan(0)
+  })
+
+  it('lets wind push a shell and carves or piles the ground', () => {
+    const flat = Array.from({ length: 120 }, () => 50)
+    const calm = resolveVolley(flat, tanks(), 0, 80, 32, 0, 'single')
+    const blown = resolveVolley(flat, tanks(), 0, 80, 32, 8, 'single')
+    expect(blown.blasts[0]!.x).toBeGreaterThan(calm.blasts[0]!.x)
+    const crater = carve(flat, 40, 50, 10, false)
+    expect(crater[40]!).toBeLessThan(50)
+    const mound = carve(flat, 40, 40, 10, true)
+    expect(mound[40]!).toBeGreaterThan(40)
+    expect(tankHeight(crater, 40)).toBeLessThan(tankHeight(flat, 40))
+  })
+
+  it('scores splash by distance and gives weapons different blasts', () => {
+    const hits = splashDamage(tanks(), 20, 50, 10, 40)
+    expect(hits.find((hit) => hit.player === 0)!.amount).toBeGreaterThan(0)
+    expect(hits.some((hit) => hit.player === 1)).toBe(false)
+    const flat = Array.from({ length: 120 }, () => 50)
+    const single = resolveVolley(flat, tanks(), 0, 70, 50, 0, 'single')
+    const nuke = resolveVolley(flat, tanks(), 0, 70, 50, 0, 'nuke')
+    const dirt = resolveVolley(flat, tanks(), 0, 70, 50, 0, 'dirt')
+    expect(nuke.blasts[0]!.radius).toBeGreaterThan(single.blasts[0]!.radius)
+    expect(dirt.terrain[Math.round(dirt.blasts[0]!.x)]!).toBeGreaterThan(single.terrain[Math.round(single.blasts[0]!.x)]!)
+    expect(resolveVolley(flat, tanks(), 0, 70, 50, 0, 'spread').paths.length).toBe(3)
+  })
+})

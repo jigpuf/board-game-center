@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Board Game Center</title>
+    <script>
+      ;(function () {
+        var marker = '/board-game-center/'
+        var path = location.pathname
+        var at = path.indexOf(marker)
+        if (at === -1) return
+        var root = path.slice(0, at + marker.length)
+        if (path.replace(/\/+$/, '') + '/' === root) return
+        try {
+          sessionStorage.setItem('bgc-redirect', path + location.search + location.hash)
+        } catch (e) {}
+        location.replace(root + location.search)
+      })()
+    </script>
+  </head>
+  <body></body>
+</html>
