@@ -8,7 +8,7 @@ Play is local pass-and-play. Hands, notes, and fleets stay on the device. After 
 
 Play in the browser: [https://jigpuf.github.io/board-game-center/](https://jigpuf.github.io/board-game-center/)
 
-The site is published by the **Deploy GitHub Pages** workflow (`.github/workflows/deploy-pages.yml`) on every push to `main`. One setup step on the repository: open **Settings → Pages** and set **Build and deployment → Source** to **GitHub Actions**.
+The site is published by the **Deploy GitHub Pages** workflow (`.github/workflows/deploy-pages.yml`) on every push to `main`. That workflow turns GitHub Pages on and sets **Source** to **GitHub Actions** the first time it runs. If the deploy still reports that Pages is missing, open **Settings → Pages** and set **Build and deployment → Source** to **GitHub Actions**, then rerun the workflow.
 
 Netlify works with zero extra config. `netlify.toml` runs `npm run build` and publishes `dist`. Connect the repo and deploy.
 
