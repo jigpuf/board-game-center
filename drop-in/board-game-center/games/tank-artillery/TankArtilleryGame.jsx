@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { GameShell } from '../../components/GameShell';
 import { Button } from '../../components/ui/button';
 import { gameById } from '../registry';
+import { explosionDurationMs, explosionEase, sampleTrail, smokeUntil, trailProgressPerMs, } from './animation';
 import { tankArtilleryManual } from './manual';
 import { aimHint, applyDamage, consumeShot, dealShots, generateTerrain, resolveVolley, settleTanks, tankHeight, WEAPONS, } from './logic';
 const info = gameById('tank-artillery');
@@ -28,6 +29,7 @@ function start(mode, solo) {
         note: 'Ada sets the angle.',
         floater: null,
         trail: [],
+        blasts: [],
         queued: null,
     };
 }
@@ -40,24 +42,54 @@ export function TankArtilleryGame() {
     const battleRef = useRef(battle);
     battleRef.current = battle;
     useEffect(() => {
+        if (battle.phase === 'fly')
+            return;
         draw(canvasRef.current, battle, null);
     }, [battle]);
     useEffect(() => {
         if (battle.phase !== 'fly' || battle.trail.length === 0 || !battle.queued)
             return;
-        let frame = 0;
         const trail = battle.trail;
         const queued = battle.queued;
-        const id = window.setInterval(() => {
-            frame += 5;
-            const point = trail[Math.min(frame, trail.length - 1)] ?? null;
-            draw(canvasRef.current, battle, point, trail.slice(0, frame));
-            if (frame >= trail.length) {
-                window.clearInterval(id);
-                setBattle({ ...queued, trail: [], queued: null });
+        const blasts = battle.blasts;
+        const explosionMs = explosionDurationMs();
+        let last = performance.now();
+        let progress = 0;
+        let explosionElapsed = 0;
+        let exploding = false;
+        let raf = 0;
+        const tick = (now) => {
+            const dt = Math.min(100, Math.max(0, now - last));
+            last = now;
+            if (!exploding) {
+                progress += dt * trailProgressPerMs();
+                const shell = sampleTrail(trail, progress);
+                draw(canvasRef.current, battle, shell, smokeUntil(trail, progress));
+                if (progress >= trail.length - 1) {
+                    progress = trail.length - 1;
+                    if (blasts.length === 0) {
+                        setBattle({ ...queued, trail: [], blasts: [], queued: null });
+                        return;
+                    }
+                    exploding = true;
+                    explosionElapsed = 0;
+                }
             }
-        }, 16);
-        return () => window.clearInterval(id);
+            else {
+                explosionElapsed += dt;
+                const burstProgress = Math.min(1, explosionElapsed / explosionMs);
+                const shell = sampleTrail(trail, trail.length - 1);
+                draw(canvasRef.current, { ...battle, floater: queued.floater }, burstProgress < 0.35 ? shell : null, trail, { blasts, progress: burstProgress });
+                if (burstProgress >= 1) {
+                    setBattle({ ...queued, trail: [], blasts: [], queued: null });
+                    return;
+                }
+            }
+            raf = window.requestAnimationFrame(tick);
+        };
+        draw(canvasRef.current, battle, sampleTrail(trail, 0), smokeUntil(trail, 0));
+        raf = window.requestAnimationFrame(tick);
+        return () => window.cancelAnimationFrame(raf);
     }, [battle]);
     useEffect(() => {
         function onKey(event) {
@@ -195,11 +227,19 @@ function launch(battle) {
         note: over ? (knocked ? `${knocked.name} is out.` : `${leader.name} finishes on ${leader.score}.`) : `${tanks[nextTurn].name} to fire.`,
         floater: hurt ? { x: volley.blasts[0]?.x ?? me.x, y: 120, text: `${hurt}` } : null,
         trail: [],
+        blasts: [],
         queued: null,
     };
-    return { ...battle, phase: 'fly', note: 'Shell away.', trail: trail.length ? trail : [{ x: me.x, y: tankHeight(battle.terrain, me.x) }], queued };
+    return {
+        ...battle,
+        phase: 'fly',
+        note: 'Shell away.',
+        trail: trail.length ? trail : [{ x: me.x, y: tankHeight(battle.terrain, me.x) }],
+        blasts: volley.blasts,
+        queued,
+    };
 }
-function draw(canvas, battle, shell, smoke = []) {
+function draw(canvas, battle, shell, smoke = [], burst = null) {
     if (!canvas)
         return;
     const ctx = canvas.getContext('2d');
@@ -258,12 +298,44 @@ function draw(canvas, battle, shell, smoke = []) {
         ctx.arc(shell.x * scaleX, canvas.height - shell.y * scaleY, 4, 0, Math.PI * 2);
         ctx.fill();
     }
+    if (burst)
+        drawBursts(ctx, burst, scaleX, scaleY, canvas.height);
     ctx.fillStyle = '#f6f0e6';
     ctx.font = '16px sans-serif';
     const windText = battle.wind === 0 ? 'Wind still' : battle.wind > 0 ? `Wind → ${battle.wind}` : `Wind ← ${Math.abs(battle.wind)}`;
     ctx.fillText(windText, 16, 28);
     if (battle.floater)
         ctx.fillText(battle.floater.text, battle.floater.x * scaleX, 70);
+}
+function drawBursts(ctx, burst, scaleX, scaleY, canvasHeight) {
+    const ease = explosionEase(burst.progress);
+    const fade = 1 - burst.progress;
+    for (const blast of burst.blasts) {
+        const x = blast.x * scaleX;
+        const y = canvasHeight - blast.y * scaleY;
+        const radius = Math.max(8, blast.radius * scaleX * (0.35 + 1.15 * ease));
+        const glow = ctx.createRadialGradient(x, y, 2, x, y, radius);
+        glow.addColorStop(0, `rgba(255, 244, 210, ${0.95 * fade})`);
+        glow.addColorStop(0.35, `rgba(255, 168, 64, ${0.7 * fade})`);
+        glow.addColorStop(1, `rgba(214, 69, 69, 0)`);
+        ctx.fillStyle = glow;
+        ctx.beginPath();
+        ctx.arc(x, y, radius, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = `rgba(255, 220, 150, ${0.8 * fade})`;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(x, y, radius * 0.72, 0, Math.PI * 2);
+        ctx.stroke();
+        for (let spark = 0; spark < 8; spark += 1) {
+            const angle = (spark / 8) * Math.PI * 2 + burst.progress * 1.4;
+            const dist = radius * (0.35 + 0.7 * ease);
+            ctx.fillStyle = `rgba(255, 236, 190, ${0.85 * fade})`;
+            ctx.beginPath();
+            ctx.arc(x + Math.cos(angle) * dist, y + Math.sin(angle) * dist * (scaleY / scaleX), 2.2, 0, Math.PI * 2);
+            ctx.fill();
+        }
+    }
 }
 function clamp(value, min, max) {
     return Math.max(min, Math.min(max, value));

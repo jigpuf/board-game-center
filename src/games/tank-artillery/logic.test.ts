@@ -1,4 +1,15 @@
 import { describe, expect, it } from 'vitest'
+import {
+  ANIMATION_TIME_SCALE,
+  EXPLOSION_TIME_SCALE,
+  FRAME_MS,
+  FULL_SPEED_TRAIL_STEPS_PER_FRAME,
+  explosionDurationMs,
+  sampleTrail,
+  smokeUntil,
+  trailPlaybackMs,
+  trailProgressPerMs,
+} from '../../../board-game-center/games/tank-artillery/animation'
 import { carve, generateTerrain, resolveVolley, splashDamage, tankHeight, WEAPONS, type Tank } from '../../../board-game-center/games/tank-artillery/logic'
 
 function tanks(): Tank[] {
@@ -40,5 +51,28 @@ describe('tank artillery', () => {
     expect(nuke.blasts[0]!.radius).toBeGreaterThan(single.blasts[0]!.radius)
     expect(dirt.terrain[Math.round(dirt.blasts[0]!.x)]!).toBeGreaterThan(single.terrain[Math.round(single.blasts[0]!.x)]!)
     expect(resolveVolley(flat, tanks(), 0, 70, 50, 0, 'spread').paths.length).toBe(3)
+  })
+
+  it('plays flight at 20% speed without changing volley results', () => {
+    expect(ANIMATION_TIME_SCALE).toBe(0.2)
+    expect(EXPLOSION_TIME_SCALE).toBeGreaterThanOrEqual(0.2)
+    expect(EXPLOSION_TIME_SCALE).toBeLessThanOrEqual(0.35)
+    expect(trailProgressPerMs()).toBeCloseTo((FULL_SPEED_TRAIL_STEPS_PER_FRAME / FRAME_MS) * 0.2)
+    expect(trailPlaybackMs(101)).toBeCloseTo(trailPlaybackMs(101, 1) / 0.2)
+    expect(explosionDurationMs()).toBeCloseTo(explosionDurationMs(1) / EXPLOSION_TIME_SCALE)
+
+    const trail = [
+      { x: 0, y: 10 },
+      { x: 10, y: 20 },
+      { x: 20, y: 10 },
+    ]
+    expect(sampleTrail(trail, 0.5)).toEqual({ x: 5, y: 15 })
+    expect(smokeUntil(trail, 0.5).at(-1)).toEqual({ x: 5, y: 15 })
+
+    const flat = Array.from({ length: 120 }, () => 50)
+    const first = resolveVolley(flat, tanks(), 0, 70, 50, 3, 'bouncer')
+    const second = resolveVolley(flat, tanks(), 0, 70, 50, 3, 'bouncer')
+    expect(second).toEqual(first)
+    expect(first.blasts[0]).toBeTruthy()
   })
 })
