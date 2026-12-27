@@ -1,10 +1,11 @@
 // Generated from board-game-center/games/tank-artillery/animation.ts. Edit that file, then run node scripts/build-cra-dropin.mjs.
 /** Visual playback only. Physics in logic.ts stays at full simulation speed. */
-export const ANIMATION_TIME_SCALE = 0.2;
-export const EXPLOSION_TIME_SCALE = 0.28;
+export const ANIMATION_TIME_SCALE = 0.125;
+export const EXPLOSION_TIME_SCALE = 0.22;
 export const FRAME_MS = 16;
 export const FULL_SPEED_TRAIL_STEPS_PER_FRAME = 5;
 export const FULL_SPEED_EXPLOSION_MS = 420;
+export const TERRAIN_MORPH_MS = 750;
 export function trailProgressPerMs(timeScale = ANIMATION_TIME_SCALE) {
     return (FULL_SPEED_TRAIL_STEPS_PER_FRAME / FRAME_MS) * timeScale;
 }
@@ -44,4 +45,24 @@ export function smokeUntil(trail, progress) {
 export function explosionEase(progress) {
     const t = Math.max(0, Math.min(1, progress));
     return 1 - (1 - t) * (1 - t);
+}
+export function terrainEase(progress) {
+    const t = Math.max(0, Math.min(1, progress));
+    return t * t * (3 - 2 * t);
+}
+export function lerpTerrain(before, after, progress) {
+    const t = terrainEase(progress);
+    const length = Math.max(before.length, after.length);
+    const heights = [];
+    for (let i = 0; i < length; i += 1) {
+        const from = before[i] ?? after[i] ?? 0;
+        const to = after[i] ?? from;
+        heights.push(from + (to - from) * t);
+    }
+    return heights;
+}
+export function terrainChanged(before, after) {
+    if (before.length !== after.length)
+        return true;
+    return before.some((height, index) => height !== after[index]);
 }

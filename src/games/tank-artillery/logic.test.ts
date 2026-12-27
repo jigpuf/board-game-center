@@ -5,8 +5,12 @@ import {
   FRAME_MS,
   FULL_SPEED_TRAIL_STEPS_PER_FRAME,
   explosionDurationMs,
+  lerpTerrain,
   sampleTrail,
   smokeUntil,
+  TERRAIN_MORPH_MS,
+  terrainChanged,
+  terrainEase,
   trailPlaybackMs,
   trailProgressPerMs,
 } from '../../../board-game-center/games/tank-artillery/animation'
@@ -53,12 +57,12 @@ describe('tank artillery', () => {
     expect(resolveVolley(flat, tanks(), 0, 70, 50, 0, 'spread').paths.length).toBe(3)
   })
 
-  it('plays flight at 20% speed without changing volley results', () => {
-    expect(ANIMATION_TIME_SCALE).toBe(0.2)
+  it('plays flight at 12.5% speed without changing volley results', () => {
+    expect(ANIMATION_TIME_SCALE).toBe(0.125)
     expect(EXPLOSION_TIME_SCALE).toBeGreaterThanOrEqual(0.2)
-    expect(EXPLOSION_TIME_SCALE).toBeLessThanOrEqual(0.35)
-    expect(trailProgressPerMs()).toBeCloseTo((FULL_SPEED_TRAIL_STEPS_PER_FRAME / FRAME_MS) * 0.2)
-    expect(trailPlaybackMs(101)).toBeCloseTo(trailPlaybackMs(101, 1) / 0.2)
+    expect(EXPLOSION_TIME_SCALE).toBeLessThanOrEqual(0.25)
+    expect(trailProgressPerMs()).toBeCloseTo((FULL_SPEED_TRAIL_STEPS_PER_FRAME / FRAME_MS) * 0.125)
+    expect(trailPlaybackMs(101)).toBeCloseTo(trailPlaybackMs(101, 1) / 0.125)
     expect(explosionDurationMs()).toBeCloseTo(explosionDurationMs(1) / EXPLOSION_TIME_SCALE)
 
     const trail = [
@@ -74,5 +78,28 @@ describe('tank artillery', () => {
     const second = resolveVolley(flat, tanks(), 0, 70, 50, 3, 'bouncer')
     expect(second).toEqual(first)
     expect(first.blasts[0]).toBeTruthy()
+  })
+
+  it('eases crater and dirt heightmaps without delaying simulation', () => {
+    expect(TERRAIN_MORPH_MS).toBeGreaterThanOrEqual(650)
+    expect(TERRAIN_MORPH_MS).toBeLessThanOrEqual(850)
+    expect(terrainEase(0)).toBe(0)
+    expect(terrainEase(1)).toBe(1)
+    expect(terrainEase(0.5)).toBeCloseTo(0.5)
+
+    const before = [50, 50, 50, 50]
+    const crater = [50, 30, 20, 50]
+    const mound = [50, 62, 70, 50]
+    expect(lerpTerrain(before, crater, 0)).toEqual(before)
+    expect(lerpTerrain(before, crater, 1)).toEqual(crater)
+    expect(lerpTerrain(before, mound, 1)).toEqual(mound)
+    const midCrater = lerpTerrain(before, crater, 0.5)
+    expect(midCrater[2]!).toBeLessThan(50)
+    expect(midCrater[2]!).toBeGreaterThan(20)
+    const midMound = lerpTerrain(before, mound, 0.5)
+    expect(midMound[2]!).toBeGreaterThan(50)
+    expect(midMound[2]!).toBeLessThan(70)
+    expect(terrainChanged(before, crater)).toBe(true)
+    expect(terrainChanged(before, before)).toBe(false)
   })
 })

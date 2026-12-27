@@ -1,9 +1,10 @@
 /** Visual playback only. Physics in logic.ts stays at full simulation speed. */
-export const ANIMATION_TIME_SCALE = 0.2
-export const EXPLOSION_TIME_SCALE = 0.28
+export const ANIMATION_TIME_SCALE = 0.125
+export const EXPLOSION_TIME_SCALE = 0.22
 export const FRAME_MS = 16
 export const FULL_SPEED_TRAIL_STEPS_PER_FRAME = 5
 export const FULL_SPEED_EXPLOSION_MS = 420
+export const TERRAIN_MORPH_MS = 750
 
 export type Point = { x: number; y: number }
 
@@ -46,4 +47,26 @@ export function smokeUntil(trail: Point[], progress: number): Point[] {
 export function explosionEase(progress: number): number {
   const t = Math.max(0, Math.min(1, progress))
   return 1 - (1 - t) * (1 - t)
+}
+
+export function terrainEase(progress: number): number {
+  const t = Math.max(0, Math.min(1, progress))
+  return t * t * (3 - 2 * t)
+}
+
+export function lerpTerrain(before: number[], after: number[], progress: number): number[] {
+  const t = terrainEase(progress)
+  const length = Math.max(before.length, after.length)
+  const heights: number[] = []
+  for (let i = 0; i < length; i += 1) {
+    const from = before[i] ?? after[i] ?? 0
+    const to = after[i] ?? from
+    heights.push(from + (to - from) * t)
+  }
+  return heights
+}
+
+export function terrainChanged(before: number[], after: number[]): boolean {
+  if (before.length !== after.length) return true
+  return before.some((height, index) => height !== after[index])
 }

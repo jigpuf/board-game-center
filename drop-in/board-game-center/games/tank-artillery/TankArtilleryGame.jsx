@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { GameShell } from '../../components/GameShell';
 import { Button } from '../../components/ui/button';
 import { gameById } from '../registry';
-import { explosionDurationMs, explosionEase, sampleTrail, smokeUntil, trailProgressPerMs, } from './animation';
+import { explosionDurationMs, explosionEase, lerpTerrain, sampleTrail, smokeUntil, TERRAIN_MORPH_MS, terrainChanged, trailProgressPerMs, } from './animation';
 import { tankArtilleryManual } from './manual';
 import { aimHint, applyDamage, consumeShot, dealShots, generateTerrain, resolveVolley, settleTanks, tankHeight, WEAPONS, } from './logic';
 const info = gameById('tank-artillery');
@@ -53,35 +53,72 @@ export function TankArtilleryGame() {
         const queued = battle.queued;
         const blasts = battle.blasts;
         const explosionMs = explosionDurationMs();
+        const beforeHeights = battle.terrain;
+        const afterHeights = queued.terrain;
+        const morphNeeded = terrainChanged(beforeHeights, afterHeights);
         let last = performance.now();
         let progress = 0;
         let explosionElapsed = 0;
+        let morphElapsed = 0;
         let exploding = false;
+        let morphing = false;
         let raf = 0;
+        const finish = () => {
+            setBattle({ ...queued, trail: [], blasts: [], queued: null });
+        };
+        const drawMorph = (morphProgress) => {
+            draw(canvasRef.current, {
+                ...battle,
+                terrain: lerpTerrain(beforeHeights, afterHeights, morphProgress),
+                tanks: queued.tanks,
+                floater: queued.floater,
+            }, null, trail);
+        };
         const tick = (now) => {
             const dt = Math.min(100, Math.max(0, now - last));
             last = now;
-            if (!exploding) {
+            if (!exploding && !morphing) {
                 progress += dt * trailProgressPerMs();
                 const shell = sampleTrail(trail, progress);
                 draw(canvasRef.current, battle, shell, smokeUntil(trail, progress));
                 if (progress >= trail.length - 1) {
                     progress = trail.length - 1;
                     if (blasts.length === 0) {
-                        setBattle({ ...queued, trail: [], blasts: [], queued: null });
-                        return;
+                        if (!morphNeeded) {
+                            finish();
+                            return;
+                        }
+                        morphing = true;
+                        morphElapsed = 0;
                     }
-                    exploding = true;
-                    explosionElapsed = 0;
+                    else {
+                        exploding = true;
+                        explosionElapsed = 0;
+                    }
                 }
             }
-            else {
+            else if (exploding) {
                 explosionElapsed += dt;
                 const burstProgress = Math.min(1, explosionElapsed / explosionMs);
                 const shell = sampleTrail(trail, trail.length - 1);
                 draw(canvasRef.current, { ...battle, floater: queued.floater }, burstProgress < 0.35 ? shell : null, trail, { blasts, progress: burstProgress });
                 if (burstProgress >= 1) {
-                    setBattle({ ...queued, trail: [], blasts: [], queued: null });
+                    exploding = false;
+                    if (!morphNeeded) {
+                        finish();
+                        return;
+                    }
+                    morphing = true;
+                    morphElapsed = 0;
+                    drawMorph(0);
+                }
+            }
+            else {
+                morphElapsed += dt;
+                const morphProgress = Math.min(1, morphElapsed / TERRAIN_MORPH_MS);
+                drawMorph(morphProgress);
+                if (morphProgress >= 1) {
+                    finish();
                     return;
                 }
             }
