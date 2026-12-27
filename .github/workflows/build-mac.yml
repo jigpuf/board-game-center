@@ -25,9 +25,10 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      # package.json build:mac already targets Intel (x64) and Apple Silicon (arm64).
-      # mac.target includes dmg and zip, and identity is null. CSC_IDENTITY_AUTO_DISCOVERY
-      # keeps the runner from picking up a signing certificate.
+      # package.json build:mac targets Intel (x64) and Apple Silicon (arm64),
+      # and passes --publish never. electron-builder otherwise tries to publish
+      # on CI and fails because GH_TOKEN is unset. Upload and release steps
+      # below publish the .dmg and .zip files.
       - name: Build unsigned Mac app
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: false
