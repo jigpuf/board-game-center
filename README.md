@@ -1,6 +1,6 @@
 # Board Game Center
 
-Twenty-one offline-ready board games, build **v14**, on one screen: Tic Tac Toe, Connect 4, Checkers, Chess, Backgammon, Phase 10, Catan, Clue, Guess Who, Labyrinth, Battleship, Scrabble, Risk, Qwirkle, 7 Wonders, Hangman, Wordle, Rampart, Minesweeper, Carcassonne, and Tank Artillery.
+Twenty-one offline-ready board games, build **v15**, on one screen: Tic Tac Toe, Connect 4, Checkers, Chess, Backgammon, Phase 10, Catan, Clue, Guess Who, Labyrinth, Battleship, Scrabble, Risk, Qwirkle, 7 Wonders, Hangman, Wordle, Rampart, Minesweeper, Carcassonne, and Tank Artillery.
 
 Play is local pass-and-play. Hands, notes, and fleets stay on the device. After the app has loaded once, it keeps working with no network.
 

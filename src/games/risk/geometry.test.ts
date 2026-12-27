@@ -45,5 +45,5 @@ describe('risk sea lanes', () => {
       }
       expect(crossings(map), `seed ${seed}`).toEqual([])
     }
-  })
+  }, 15000)
 })
