@@ -19,6 +19,7 @@ import { RampartGame } from './games/rampart/RampartGame';
 import { SevenWondersGame } from './games/seven-wonders/SevenWondersGame';
 import { RiskGame } from './games/risk/RiskGame';
 import { ScrabbleGame } from './games/scrabble/ScrabbleGame';
+import { SuperTicTacToeGame } from './games/super-tic-tac-toe/SuperTicTacToeGame';
 import { TankArtilleryGame } from './games/tank-artillery/TankArtilleryGame';
 import { TicTacToeGame } from './games/tic-tac-toe/TicTacToeGame';
 import { WordleGame } from './games/wordle/WordleGame';
@@ -26,6 +27,7 @@ import { GameNavProvider } from './navigation';
 import { Lobby } from './pages/Lobby';
 const VIEWS = {
     'tic-tac-toe': TicTacToeGame,
+    'super-tic-tac-toe': SuperTicTacToeGame,
     'connect-4': Connect4Game,
     checkers: CheckersGame,
     chess: ChessGame,

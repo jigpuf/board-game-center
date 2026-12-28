@@ -289,6 +289,9 @@
   .bgc-root .bgc\:min-h-6 {
     min-height: calc(var(--bgc-spacing) * 6);
   }
+  .bgc-root .bgc\:min-h-8 {
+    min-height: calc(var(--bgc-spacing) * 8);
+  }
   .bgc-root .bgc\:min-h-11 {
     min-height: calc(var(--bgc-spacing) * 11);
   }
@@ -348,6 +351,9 @@
   }
   .bgc-root .bgc\:w-\[min\(44rem\,calc\(100\%-1\.5rem\)\)\] {
     width: min(44rem, calc(100% - 1.5rem));
+  }
+  .bgc-root .bgc\:w-\[min\(100\%\,42rem\,calc\(100dvh-18\.5rem\)\)\] {
+    width: min(100%, 42rem, calc(100dvh - 18.5rem));
   }
   .bgc-root .bgc\:w-fit {
     width: fit-content;
@@ -669,6 +675,15 @@
       border-color: color-mix(in oklab, var(--bgc-color-brass) 60%, transparent);
     }
   }
+  .bgc-root .bgc\:border-cream {
+    border-color: var(--bgc-color-cream);
+  }
+  .bgc-root .bgc\:border-ink\/15 {
+    border-color: var(--bgc-color-ink);
+    @supports (color: color-mix(in lab, red, red)) {
+      border-color: color-mix(in oklab, var(--bgc-color-ink) 15%, transparent);
+    }
+  }
   .bgc-root .bgc\:border-white\/10 {
     border-color: var(--bgc-color-white);
     @supports (color: color-mix(in lab, red, red)) {
@@ -855,8 +870,32 @@
       background-color: color-mix(in oklab, var(--bgc-color-cream) 70%, transparent);
     }
   }
+  .bgc-root .bgc\:bg-cream\/75 {
+    background-color: var(--bgc-color-cream);
+    @supports (color: color-mix(in lab, red, red)) {
+      background-color: color-mix(in oklab, var(--bgc-color-cream) 75%, transparent);
+    }
+  }
   .bgc-root .bgc\:bg-ink {
     background-color: var(--bgc-color-ink);
+  }
+  .bgc-root .bgc\:bg-ink\/20 {
+    background-color: var(--bgc-color-ink);
+    @supports (color: color-mix(in lab, red, red)) {
+      background-color: color-mix(in oklab, var(--bgc-color-ink) 20%, transparent);
+    }
+  }
+  .bgc-root .bgc\:bg-ink\/35 {
+    background-color: var(--bgc-color-ink);
+    @supports (color: color-mix(in lab, red, red)) {
+      background-color: color-mix(in oklab, var(--bgc-color-ink) 35%, transparent);
+    }
+  }
+  .bgc-root .bgc\:bg-ink\/45 {
+    background-color: var(--bgc-color-ink);
+    @supports (color: color-mix(in lab, red, red)) {
+      background-color: color-mix(in oklab, var(--bgc-color-ink) 45%, transparent);
+    }
   }
   .bgc-root .bgc\:bg-ink\/70 {
     background-color: var(--bgc-color-ink);
@@ -1142,6 +1181,9 @@
   .bgc-root .bgc\:opacity-40 {
     opacity: 40%;
   }
+  .bgc-root .bgc\:opacity-60 {
+    opacity: 60%;
+  }
   .bgc-root .bgc\:opacity-70 {
     opacity: 70%;
   }
@@ -1352,11 +1394,20 @@
     .bgc-root .bgc\:sm\:gap-2 {
       gap: calc(var(--bgc-spacing) * 2);
     }
+    .bgc-root .bgc\:sm\:gap-2\.5 {
+      gap: calc(var(--bgc-spacing) * 2.5);
+    }
     .bgc-root .bgc\:sm\:gap-3 {
       gap: calc(var(--bgc-spacing) * 3);
     }
+    .bgc-root .bgc\:sm\:p-1\.5 {
+      padding: calc(var(--bgc-spacing) * 1.5);
+    }
     .bgc-root .bgc\:sm\:p-2 {
       padding: calc(var(--bgc-spacing) * 2);
+    }
+    .bgc-root .bgc\:sm\:p-2\.5 {
+      padding: calc(var(--bgc-spacing) * 2.5);
     }
     .bgc-root .bgc\:sm\:p-3 {
       padding: calc(var(--bgc-spacing) * 3);

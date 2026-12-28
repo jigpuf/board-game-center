@@ -23,6 +23,19 @@ export const GAMES: readonly GameInfo[] = [
     ],
   },
   {
+    id: 'super-tic-tac-toe',
+    href: '/super-tic-tac-toe',
+    title: 'Super Tic Tac Toe',
+    players: '1–2 players',
+    blurb: 'Nine Tic Tac Toe boards in one. Your square sends the next player to the matching board.',
+    accent: '#a78bfa',
+    rules: [
+      'X starts on any square. The cell you play sends the other player to that mini-board.',
+      'If that board is already won or drawn, the next player may play any open square.',
+      'Win a mini-board to claim it. Three claimed boards in a row win the game. No moves left is a draw.',
+    ],
+  },
+  {
     id: 'connect-4',
     href: '/connect-4',
     title: 'Connect 4',
