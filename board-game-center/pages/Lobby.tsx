@@ -18,6 +18,7 @@ import { TILE_INK } from '../games/qwirkle/logic'
 import { riskManual } from '../games/risk/manual'
 import { scrabbleManual } from '../games/scrabble/manual'
 import { sevenWondersManual } from '../games/seven-wonders/manual'
+import { superTicTacToeManual } from '../games/super-tic-tac-toe/manual'
 import { tankArtilleryManual } from '../games/tank-artillery/manual'
 import { ticTacToeManual } from '../games/tic-tac-toe/manual'
 import { wordleManual } from '../games/wordle/manual'
@@ -28,6 +29,7 @@ import { useGameNav } from '../navigation'
 
 const MANUALS: Record<string, Manual> = {
   'tic-tac-toe': ticTacToeManual,
+  'super-tic-tac-toe': superTicTacToeManual,
   'connect-4': connect4Manual,
   checkers: checkersManual,
   chess: chessManual,
@@ -58,6 +60,17 @@ function GameMark({ id, accent }: { id: string; accent: string }) {
         <path d="M32 8v64M48 8v64M8 32h64M8 48h64" stroke="#10211a" strokeWidth="2" />
         <path d="M16 18l10 10M26 18l-10 10M54 18l10 10M64 18l-10 10" stroke={accent} strokeWidth="3" />
         <circle cx="40" cy="56" r="7" fill="none" stroke="#8fd0cb" strokeWidth="3" />
+      </svg>
+    )
+  }
+  if (id === 'super-tic-tac-toe') {
+    return (
+      <svg viewBox="0 0 80 80" className="bgc:h-16 bgc:w-16" aria-hidden>
+        <rect x="6" y="6" width="68" height="68" rx="8" fill="#f6f0e6" />
+        <path d="M28 6v68M52 6v68M6 28h68M6 52h68" stroke="#10211a" strokeWidth="3" />
+        <path d="M12 12h12M12 18h12M12 12v12M18 12v12" stroke={accent} strokeWidth="1.4" />
+        <path d="M56 56h12M56 62h12M56 56v12M62 56v12" stroke="#8fd0cb" strokeWidth="1.4" />
+        <path d="M34 34l12 12M46 34L34 46" stroke={accent} strokeWidth="2.4" />
       </svg>
     )
   }
@@ -360,7 +373,7 @@ export function Lobby() {
           Pull up a chair.
         </h1>
         <p className="bgc:mt-4 bgc:max-w-xl bgc:text-base bgc:leading-relaxed bgc:text-cream-dim">
-          Twenty-one table games with the real rules, played by passing one screen. Tic Tac Toe through Tank Artillery —
+          Twenty-two table games with the real rules, played by passing one screen. Tic Tac Toe through Tank Artillery —
           nothing to sign in for, and nothing kept after you leave.
         </p>
         <div className="bgc:mt-8 bgc:grid bgc:gap-3 bgc:sm:grid-cols-2 bgc:lg:grid-cols-3">
