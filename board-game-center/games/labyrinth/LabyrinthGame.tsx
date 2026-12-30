@@ -275,5 +275,5 @@ function TurnLabel({ game }: { game: LabyrinthState }) {
 }
 
 function Pawn({ color }: { color: string }) {
-  return <i aria-hidden className="bgc:inline-block bgc:h-4 bgc:w-4 bgc:shrink-0 bgc:rounded-full bgc:border bgc:border-black/40" style={{ background: color }} />
+  return <i aria-hidden className="bgc:inline-block bgc:h-4 bgc:w-4 bgc:shrink-0 bgc:rounded-full bgc:border-2 bgc:border-cream/70" style={{ background: color }} />
 }

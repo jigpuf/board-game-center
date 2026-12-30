@@ -246,23 +246,23 @@ export function TankArtilleryGame() {
         </div>
       ) : (
         <div className="bgc:mx-auto bgc:max-w-4xl">
-          <div className="bgc:mb-2 bgc:flex bgc:flex-wrap bgc:items-center bgc:justify-between bgc:gap-2 bgc:text-sm">
+          <div className="bgc:mb-2 bgc:grid bgc:grid-cols-3 bgc:items-center bgc:gap-2 bgc:rounded-2xl bgc:bg-white/5 bgc:px-3 bgc:py-2 bgc:text-sm">
             <p>Wind {battle.wind > 0 ? `→ ${battle.wind}` : battle.wind < 0 ? `← ${Math.abs(battle.wind)}` : 'still'}</p>
-            <p className="bgc:text-cream-dim">{battle.note}</p>
-            <p>Fuel {battle.fuel}</p>
+            <p className="bgc:text-center bgc:text-cream-dim">{battle.note}</p>
+            <p className="bgc:text-right">Fuel {battle.fuel}</p>
           </div>
           <canvas ref={canvasRef} width={880} height={360} className="bgc:h-auto bgc:w-full bgc:rounded-2xl bgc:bg-[#16324a]" />
           <div className="bgc:mt-3 bgc:grid bgc:gap-3 bgc:sm:grid-cols-2">
             <label className="bgc:text-sm">
               Angle {battle.angle}°
-              <input type="range" min={0} max={180} value={battle.angle} onChange={(event) => setBattle({ ...battle, angle: Number(event.target.value) })} className="bgc:mt-1 bgc:w-full" />
+              <input type="range" min={0} max={180} value={battle.angle} onChange={(event) => setBattle({ ...battle, angle: Number(event.target.value) })} className="bgc:mt-1 bgc:w-full" style={{ accentColor: '#e4b15a' }} />
             </label>
             <label className="bgc:text-sm">
               Power {battle.power}%
-              <input type="range" min={1} max={100} value={battle.power} onChange={(event) => setBattle({ ...battle, power: Number(event.target.value) })} className="bgc:mt-1 bgc:w-full" />
+              <input type="range" min={1} max={100} value={battle.power} onChange={(event) => setBattle({ ...battle, power: Number(event.target.value) })} className="bgc:mt-1 bgc:w-full" style={{ accentColor: '#e4b15a' }} />
             </label>
           </div>
-          <div className="bgc:mt-3 bgc:flex bgc:flex-wrap bgc:gap-2">
+          <div className="bgc:mt-3 bgc:grid bgc:grid-cols-2 bgc:gap-2 bgc:sm:grid-cols-3">
             {WEAPONS.filter((weapon) => counts[weapon.id]).map((weapon) => (
               <button
                 key={weapon.id}
@@ -274,16 +274,16 @@ export function TankArtilleryGame() {
               </button>
             ))}
           </div>
-          <div className="bgc:mt-3 bgc:flex bgc:flex-wrap bgc:gap-2">
+          <div className="bgc:mt-3 bgc:grid bgc:grid-cols-3 bgc:gap-2">
             <Button variant="outline" onClick={() => nudge(battle, -1)} disabled={battle.fuel <= 0 || battle.phase !== 'aim'}>Move left</Button>
             <Button variant="outline" onClick={() => nudge(battle, 1)} disabled={battle.fuel <= 0 || battle.phase !== 'aim'}>Move right</Button>
-            <Button className="bgc:min-h-11 bgc:min-w-24" disabled={battle.phase !== 'aim' || me.shots.length === 0} onClick={() => { const next = launch(battle); if (next) setBattle(next) }}>
+            <Button className="bgc:min-h-11" disabled={battle.phase !== 'aim' || me.shots.length === 0} onClick={() => { const next = launch(battle); if (next) setBattle(next) }}>
               Fire
             </Button>
           </div>
-          <div className="bgc:mt-3 bgc:flex bgc:justify-between bgc:text-sm">
+          <div className="bgc:mt-3 bgc:grid bgc:gap-1 bgc:text-sm bgc:sm:grid-cols-2">
             {battle.tanks.map((tank) => (
-              <p key={tank.name}><i className="bgc:mr-1 bgc:inline-block bgc:h-3 bgc:w-3 bgc:rounded-full" style={{ background: tank.color }} />{tank.name} {tank.hp} hp · {tank.score} pts · {tank.shots.length} shots</p>
+              <p key={tank.name} className="bgc:rounded-xl bgc:bg-white/5 bgc:px-3 bgc:py-2"><i className="bgc:mr-1 bgc:inline-block bgc:h-3 bgc:w-3 bgc:rounded-full" style={{ background: tank.color }} />{tank.name} {tank.hp} hp · {tank.score} pts · {tank.shots.length} shots</p>
             ))}
           </div>
         </div>
@@ -416,8 +416,6 @@ function draw(
   if (burst) drawBursts(ctx, burst, scaleX, scaleY, canvas.height)
   ctx.fillStyle = '#f6f0e6'
   ctx.font = '16px sans-serif'
-  const windText = battle.wind === 0 ? 'Wind still' : battle.wind > 0 ? `Wind → ${battle.wind}` : `Wind ← ${Math.abs(battle.wind)}`
-  ctx.fillText(windText, 16, 28)
   if (battle.floater) ctx.fillText(battle.floater.text, battle.floater.x * scaleX, 70)
 }
 

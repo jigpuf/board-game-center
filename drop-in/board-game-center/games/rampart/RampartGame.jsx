@@ -74,16 +74,18 @@ export function RampartGame() {
         setModel((current) => act(current, x, y));
     }
     return (<GameShell title={info.title} kicker={`Wave ${model.wave}`} status={statusLine(model)} manual={rampartManual} onRestart={() => setModel(fresh())} aside={<div className="bgc:space-y-3 bgc:text-sm">
-          <p className="bgc:font-display bgc:text-3xl bgc:text-brass">{model.score}</p>
           <p>{model.note}</p>
-          <Button variant="outline" onClick={() => setModel((current) => ({ ...current, paused: !current.paused }))}>
-            {model.paused ? 'Resume' : 'Pause'}
-          </Button>
           {model.phase === 'rebuild' ? (<Button className="bgc:min-h-11 bgc:w-full" onClick={() => setModel((current) => ({ ...current, piece: rotateCW(current.piece) }))}>
               Rotate
             </Button>) : null}
           {model.phase === 'rebuild' ? (<Button variant="outline" onClick={() => setModel((current) => finishRebuild(current))}>Seal the walls</Button>) : null}
         </div>}>
+      <div className="bgc:mb-3 bgc:flex bgc:items-center bgc:justify-between bgc:gap-3 bgc:rounded-2xl bgc:bg-white/5 bgc:px-3 bgc:py-2">
+        <p className="bgc:font-display bgc:text-3xl bgc:text-brass">{model.score}</p>
+        <Button variant="outline" onClick={() => setModel((current) => ({ ...current, paused: !current.paused }))}>
+          {model.paused ? 'Resume' : 'Pause'}
+        </Button>
+      </div>
       <Board model={model} onCell={onCell} onGhost={(x, y) => setModel((current) => (current.phase === 'rebuild' ? { ...current, ghost: [x, y] } : current))}/>
     </GameShell>);
 }

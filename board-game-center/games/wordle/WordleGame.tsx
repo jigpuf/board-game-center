@@ -153,7 +153,7 @@ function Board({ game, onGame, onNew }: { game: WordleState; onGame: (update: Wo
       </div>
       <p className="bgc:mt-3 bgc:min-h-6 bgc:text-center bgc:text-sm bgc:text-brass">{game.note || (game.phase === 'lost' ? game.answer : game.phase === 'won' ? 'That’s the word.' : '')}</p>
       <div className="bgc:mt-2 bgc:space-y-2">
-        {ROWS_KEYS.map((row) => (
+        {ROWS_KEYS.slice(0, 2).map((row) => (
           <div key={row} className="bgc:flex bgc:justify-center bgc:gap-1">
             {row.split('').map((letter) => (
               <Key key={letter} letter={letter} mark={marks[letter]} onClick={() => onGame((current) => typeLetter(current, letter))} />
@@ -161,8 +161,11 @@ function Board({ game, onGame, onNew }: { game: WordleState; onGame: (update: Wo
           </div>
         ))}
         <div className="bgc:flex bgc:justify-center bgc:gap-1">
-          <button type="button" onClick={() => onGame((current) => submitGuess(current))} className="bgc:min-h-11 bgc:rounded-xl bgc:bg-brass bgc:px-4 bgc:font-semibold bgc:text-ink">Enter</button>
-          <button type="button" onClick={() => onGame((current) => backspace(current))} className="bgc:min-h-11 bgc:rounded-xl bgc:bg-cream bgc:px-4 bgc:font-semibold bgc:text-ink">Delete</button>
+          <button type="button" onClick={() => onGame((current) => submitGuess(current))} className="bgc:min-h-11 bgc:min-w-14 bgc:rounded-lg bgc:bg-brass bgc:px-2 bgc:text-sm bgc:font-semibold bgc:text-ink">Enter</button>
+          {ROWS_KEYS[2]!.split('').map((letter) => (
+            <Key key={letter} letter={letter} mark={marks[letter]} onClick={() => onGame((current) => typeLetter(current, letter))} />
+          ))}
+          <button type="button" onClick={() => onGame((current) => backspace(current))} className="bgc:min-h-11 bgc:min-w-14 bgc:rounded-lg bgc:bg-cream bgc:px-2 bgc:text-sm bgc:font-semibold bgc:text-ink">Delete</button>
         </div>
       </div>
       {game.mode === 'unlimited' && game.phase !== 'play' ? (

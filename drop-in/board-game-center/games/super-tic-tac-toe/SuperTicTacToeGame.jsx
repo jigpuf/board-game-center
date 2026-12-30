@@ -2,6 +2,7 @@
 import { superTicTacToeManual } from './manual';
 import { useEffect, useState } from 'react';
 import { GameShell } from '../../components/GameShell';
+import { ModeToggle } from '../../components/ModeToggle';
 import { Button } from '../../components/ui/button';
 import { cn } from '../../lib/cn';
 import { gameById } from '../registry';
@@ -81,14 +82,10 @@ export function SuperTicTacToeGame() {
     return (<GameShell title={info.title} kicker={info.players} status={statusText(state, mode)} manual={superTicTacToeManual} onRestart={() => reset()}>
       <div className="bgc:mx-auto bgc:flex bgc:w-full bgc:max-w-2xl bgc:flex-col bgc:items-center bgc:gap-3">
         <div className="bgc:flex bgc:flex-wrap bgc:items-center bgc:justify-center bgc:gap-2">
-          <div className="bgc:inline-flex bgc:rounded-full bgc:bg-white/10 bgc:p-1">
-            {[
+          <ModeToggle value={mode} options={[
             ['hot', 'Two players'],
             ['cpu', 'Vs computer'],
-        ].map(([value, label]) => (<button key={value} type="button" onClick={() => chooseMode(value)} className={cn('bgc:rounded-full bgc:px-4 bgc:py-2 bgc:text-sm bgc:font-semibold', mode === value ? 'bgc:bg-cream bgc:text-ink' : 'bgc:text-cream-dim')}>
-                {label}
-              </button>))}
-          </div>
+        ]} onChange={chooseMode}/>
           <Button variant="secondary" disabled={history.length === 0 || (mode === 'cpu' && state.status === 'playing' && state.turn === 'O')} onClick={undo}>
             Undo
           </Button>

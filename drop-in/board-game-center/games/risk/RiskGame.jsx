@@ -123,7 +123,10 @@ function Campaign({ game, onGame }) {
     return (<div className="bgc:grid bgc:gap-4 bgc:lg:grid-cols-[minmax(0,1fr)_20rem]">
       <div>
         <MapView map={game.map} owner={game.owner} armies={game.armies} colors={game.colors} selected={selected} targets={attackTargets(game, selected)} onSelect={click}/>
-        {game.map.seed !== null ? <p className="bgc:mt-2 bgc:text-xs bgc:text-cream-dim">Map seed {game.map.seed}. {game.map.territories.length} territories.</p> : null}
+        <p className="bgc:mt-2 bgc:text-center bgc:text-sm bgc:text-cream-dim">
+          {selected ? `${nameOf(game, selected)} · ${game.armies[selected] ?? 0} ${game.armies[selected] === 1 ? 'army' : 'armies'}` : 'Tap a territory to read its name.'}
+        </p>
+        {game.map.seed !== null ? <p className="bgc:mt-1 bgc:text-xs bgc:text-cream-dim">Map seed {game.map.seed}. {game.map.territories.length} territories.</p> : null}
       </div>
       <aside className="bgc:rounded-3xl bgc:border bgc:border-white/10 bgc:bg-parlor/80 bgc:p-4">
         <h3 className="bgc:font-display bgc:text-2xl">{game.names[game.current]}</h3>
@@ -218,8 +221,9 @@ function MapView({ map, owner, armies, colors, selected, targets = [], onSelect 
     const routes = useMemo(() => drawLinks(map), [map]);
     const [hovered, setHovered] = useState(null);
     const [pinned, setPinned] = useState(null);
-    const nameSize = map.territories.length > 45 ? 9 : 11;
+    const nameSize = map.territories.length > 45 ? 8 : 10;
     const linked = new Set(hovered ?? pinned ?? []);
+    const playing = Object.keys(armies).length > 0;
     return (<svg viewBox={`0 0 ${width} ${height}`} className="bgc-board bgc:h-auto bgc:w-full bgc:rounded-3xl bgc:bg-[#14324a]">
       {routes.map((route) => (<SeaRoute key={`${route.a}-${route.b}`} route={route} active={linked.has(route.a) || selected === route.a || selected === route.b} onHover={setHovered} onPin={setPinned}/>))}
       {map.territories.map((territory) => {
@@ -228,18 +232,26 @@ function MapView({ map, owner, armies, colors, selected, targets = [], onSelect 
             const [x, y] = territory.label;
             const caption = SHORT_NAME[territory.id] ?? territory.name;
             const count = armies[territory.id];
-            const pillWidth = Math.max(44, caption.length * 5.6 + 12);
+            const pillWidth = Math.max(36, caption.length * 5.1 + 10);
             const aimed = targets.includes(territory.id) || linked.has(territory.id);
+            const named = !playing || selected === territory.id || aimed;
             return (<g key={territory.id} data-territory={territory.id} onClick={() => onSelect(territory.id)} className="bgc:cursor-pointer">
             <path d={territory.d} fill={color} stroke={selected === territory.id ? '#f6f0e6' : aimed ? '#e4b15a' : '#10211a'} strokeWidth={selected === territory.id || aimed ? 4 : 1.6}/>
             <g className="bgc:pointer-events-none">
-              <rect x={x - pillWidth / 2} y={y - 16} width={pillWidth} height={count === undefined ? 20 : 34} rx={8} fill="#f6f0e6" opacity={0.94}/>
-              <text x={x} y={y - 2} textAnchor="middle" fontSize={nameSize} fontWeight="600" fill="#10211a">
-                {caption}
-              </text>
-              {count !== undefined ? (<text x={x} y={y + 14} textAnchor="middle" fontSize="15" fontWeight="700" fill="#10211a">
-                  {count}
-                </text>) : null}
+              {playing && count !== undefined ? (<>
+                  <circle cx={x} cy={y} r={named ? 13 : 11} fill="#f6f0e6" opacity={0.94}/>
+                  <text x={x} y={y + 4} textAnchor="middle" fontSize="13" fontWeight="700" fill="#10211a">
+                    {count}
+                  </text>
+                  {named ? (<text x={x} y={y - 16} textAnchor="middle" fontSize={nameSize} fontWeight="700" fill="#f6f0e6" stroke="#10211a" strokeWidth="3" paintOrder="stroke">
+                      {caption}
+                    </text>) : null}
+                </>) : (<>
+                  <rect x={x - pillWidth / 2} y={y - 12} width={pillWidth} height={18} rx={7} fill="#f6f0e6" opacity={0.94}/>
+                  <text x={x} y={y + 1} textAnchor="middle" fontSize={nameSize} fontWeight="600" fill="#10211a">
+                    {caption}
+                  </text>
+                </>)}
             </g>
           </g>);
         })}

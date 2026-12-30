@@ -473,10 +473,12 @@ function BoardView({
   onHex: (hexId: number) => void
 }) {
   const points = [...game.board.vertices, ...game.board.harbors]
-  const minX = Math.min(...points.map((point) => point.x)) - 0.7
-  const maxX = Math.max(...points.map((point) => point.x)) + 0.7
-  const minY = Math.min(...points.map((point) => point.y)) - 0.7
-  const maxY = Math.max(...points.map((point) => point.y)) + 0.7
+  const minX = Math.min(...points.map((point) => point.x)) - 2.5
+  const maxX = Math.max(...points.map((point) => point.x)) + 2.5
+  const minY = Math.min(...points.map((point) => point.y)) - 1.35
+  const maxY = Math.max(...points.map((point) => point.y)) + 1.35
+  const cx = game.board.hexes.reduce((sum, hex) => sum + hex.x, 0) / game.board.hexes.length
+  const cy = game.board.hexes.reduce((sum, hex) => sum + hex.y, 0) / game.board.hexes.length
   const roadSet = new Set(roads)
   const settlementSet = new Set(settlements)
   const citySet = new Set(cities)
@@ -506,11 +508,26 @@ function BoardView({
           {game.robber === hex.id ? <circle cx={hex.x} cy={hex.y + (hex.number ? 0.55 : 0)} r="0.22" fill="#1b2420" stroke="#e4b15a" strokeWidth="0.04" /> : null}
         </g>
       ))}
-      {game.board.harbors.map((harbor) => (
-        <text key={harbor.id} x={harbor.x} y={harbor.y} textAnchor="middle" fontSize="0.28" fill="#f6f0e6" className="bgc:pointer-events-none">
-          {harborLabel(harbor.kind)}
-        </text>
-      ))}
+      {game.board.harbors.map((harbor) => {
+        const dx = harbor.x - cx
+        const dy = harbor.y - cy
+        const len = Math.hypot(dx, dy) || 1
+        const anchor = dx > 0.45 ? 'start' : dx < -0.45 ? 'end' : 'middle'
+        return (
+          <text
+            key={harbor.id}
+            x={harbor.x + (dx / len) * 0.38}
+            y={harbor.y + (dy / len) * 0.38 + 0.1}
+            textAnchor={anchor}
+            fontSize="0.28"
+            fontWeight="700"
+            fill="#f6f0e6"
+            className="bgc:pointer-events-none"
+          >
+            {harborLabel(harbor.kind)}
+          </text>
+        )
+      })}
       {game.board.edges.map((edge) => {
         const [start, end] = edge.vertexIds
         const owner = game.roads[edge.id]

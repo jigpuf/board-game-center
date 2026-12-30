@@ -123,7 +123,7 @@ function CardRow({ card, playable, note, onBuild, onWonder, onDiscard }) {
           {note ? <p className="bgc:mt-1 bgc:text-xs bgc:text-brass">{note}</p> : null}
         </div>
       </div>
-      {onBuild ? (<div className="bgc:mt-2 bgc:flex bgc:flex-wrap bgc:gap-2">
+      {onBuild ? (<div className="bgc:mt-2 bgc:grid bgc:grid-cols-3 bgc:gap-2">
           <Button size="sm" disabled={!playable} onClick={onBuild}>Build</Button>
           {onWonder ? <Button size="sm" variant="secondary" onClick={onWonder}>Wonder</Button> : null}
           {onDiscard ? <Button size="sm" variant="ghost" onClick={onDiscard}>Discard for 3</Button> : null}

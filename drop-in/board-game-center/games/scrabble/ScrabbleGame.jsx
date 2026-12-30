@@ -149,7 +149,7 @@ function Table({ game, dict, onGame }) {
                 setSelected((current) => (current === tile.id ? null : tile.id));
             }}/>))}
         </div>
-        <div className="bgc:mx-auto bgc:mt-4 bgc:flex bgc:max-w-xl bgc:flex-wrap bgc:gap-2">
+        <div className="bgc:mx-auto bgc:mt-4 bgc:grid bgc:max-w-xl bgc:grid-cols-3 bgc:gap-2 bgc:sm:flex bgc:sm:flex-wrap">
           <Button variant="secondary" disabled={!mine} onClick={() => onGame({ ...game, racks: game.racks.map((tiles, index) => (index === game.viewer ? shuffle(tiles, Math.random) : tiles)) })}>Shuffle</Button>
           <Button variant="secondary" disabled={draft.length === 0} onClick={recall}>Recall</Button>
           <Button disabled={!mine || placements.length === 0} onClick={() => apply(playTiles(game, placements, dict))}>Play{preview && preview.ok ? ` ${preview.points}` : ''}</Button>

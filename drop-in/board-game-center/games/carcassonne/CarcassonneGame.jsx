@@ -43,19 +43,23 @@ function Table({ game, zoom, onZoom, onGame }) {
     const spots = game.current && game.phase === 'place' ? legalCells(game.placed, game.current) : [];
     const meeples = game.phase === 'meeple' ? legalMeeples(game) : [];
     return (<div>
-      <div className="bgc:mb-3 bgc:flex bgc:flex-wrap bgc:items-center bgc:gap-3">
-        {game.current ? (<button type="button" onClick={() => onGame(rotateCurrent(game))} className="bgc:rounded-2xl bgc:bg-white/5 bgc:p-2" aria-label="Rotate tile">
-            <TileFace tile={game.current} size={96}/>
-          </button>) : null}
-        <Button className="bgc:min-h-11" onClick={() => onGame(rotateCurrent(game))} disabled={!game.current}>Rotate</Button>
-        <Button variant="outline" onClick={() => onZoom(Math.max(0.7, zoom - 0.15))}>Smaller</Button>
-        <Button variant="outline" onClick={() => onZoom(Math.min(1.5, zoom + 0.15))}>Larger</Button>
-        {game.phase === 'meeple' ? (<>
+      <div className="bgc:mb-3 bgc:flex bgc:flex-col bgc:gap-3">
+        <div className="bgc:flex bgc:flex-wrap bgc:items-center bgc:gap-3">
+          {game.current ? (<button type="button" onClick={() => onGame(rotateCurrent(game))} className="bgc:rounded-2xl bgc:bg-white/5 bgc:p-2" aria-label="Rotate tile">
+              <TileFace tile={game.current} size={96}/>
+            </button>) : null}
+          <div className="bgc:flex bgc:flex-wrap bgc:items-center bgc:gap-2">
+            <Button className="bgc:min-h-11" onClick={() => onGame(rotateCurrent(game))} disabled={!game.current}>Rotate</Button>
+            <Button variant="outline" onClick={() => onZoom(Math.max(0.7, zoom - 0.15))}>Smaller</Button>
+            <Button variant="outline" onClick={() => onZoom(Math.min(1.5, zoom + 0.15))}>Larger</Button>
+          </div>
+        </div>
+        {game.phase === 'meeple' ? (<div className="bgc:flex bgc:flex-wrap bgc:gap-2">
             {meeples.map((spot) => (<Button key={`${spot.kind}-${spot.index}`} onClick={() => onGame(deployMeeple(game, spot))}>
                 {followerLabel(spot)}
               </Button>))}
             <Button variant="outline" onClick={() => onGame(deployMeeple(game, null))}>Skip meeple</Button>
-          </>) : null}
+          </div>) : null}
       </div>
       <Board game={game} zoom={zoom} spots={spots} onPlace={(x, y) => onGame(placeTile(game, x, y))}/>
     </div>);
@@ -69,9 +73,9 @@ function Board({ game, zoom, spots, onPlace }) {
     const maxX = Math.max(...xs) + 1;
     const maxY = Math.max(...ys) + 1;
     const size = Math.round(76 * zoom);
-    return (<div className="bgc:max-h-[70vh] bgc:overflow-auto bgc:rounded-2xl bgc:border bgc:border-white/10 bgc:bg-[#243028]">
+    return (<div className="bgc:mx-auto bgc:max-h-[70vh] bgc:w-fit bgc:max-w-full bgc:overflow-auto bgc:rounded-2xl bgc:border bgc:border-white/10 bgc:bg-[#243028] bgc:p-3">
       <div className="bgc:relative" style={{ width: (maxX - minX + 1) * size, height: (maxY - minY + 1) * size }}>
-        {spots.map((spot) => (<button key={cellKey(spot.x, spot.y)} type="button" aria-label={`Place at ${spot.x},${spot.y}`} onClick={() => onPlace(spot.x, spot.y)} className="bgc:absolute bgc:rounded-md bgc:border-2 bgc:border-dashed bgc:border-brass" style={{ left: (spot.x - minX) * size + 4, top: (spot.y - minY) * size + 4, width: size - 8, height: size - 8 }}/>))}
+        {spots.map((spot) => (<button key={cellKey(spot.x, spot.y)} type="button" aria-label={`Place at ${spot.x},${spot.y}`} onClick={() => onPlace(spot.x, spot.y)} className="bgc:absolute bgc:rounded-md bgc:border-2 bgc:border-dashed bgc:border-brass bgc:bg-brass/15" style={{ left: (spot.x - minX) * size + 4, top: (spot.y - minY) * size + 4, width: size - 8, height: size - 8 }}/>))}
         {tiles.map((tile) => (<div key={cellKey(tile.x, tile.y)} className="bgc:absolute" style={{ left: (tile.x - minX) * size + 2, top: (tile.y - minY) * size + 2 }}>
             <TileFace tile={tile.tile} size={size - 4} meeple={meepleColor(game, tile)}/>
           </div>))}
@@ -85,11 +89,15 @@ function meepleColor(game, tile) {
 }
 export function TileFace({ tile, size, meeple }) {
     return (<svg viewBox="0 0 100 100" width={size} height={size} aria-hidden>
-      <rect width="100" height="100" rx="6" fill="#d7c49a"/>
-      {tile.cities.map((group, index) => (<path key={`c${index}`} d={cityPath(group)} fill={tile.pennant === index ? '#8d4b32' : '#6b5344'}/>))}
-      {tile.roads.map((group, index) => (<path key={`r${index}`} d={roadPath(group)} stroke="#f6f0e6" strokeWidth="10" fill="none" strokeLinecap="round"/>))}
-      {tile.monastery ? <path d="M50 28 L62 40 V58 H38 V40 Z" fill="#7d1f2b"/> : null}
-      {tile.pennant >= 0 ? <path d="M50 18 L58 24 L50 30 Z" fill="#e4b15a"/> : null}
+      <rect width="100" height="100" rx="8" fill="#6f9a4a"/>
+      <rect x="3" y="3" width="94" height="94" rx="6" fill="#d7c49a"/>
+      {tile.cities.map((group, index) => (<path key={`c${index}`} d={cityPath(group)} fill={tile.pennant === index ? '#8d4b32' : '#6b5344'} stroke="#4a382c" strokeWidth="1.5"/>))}
+      {tile.roads.map((group, index) => (<g key={`r${index}`}>
+          <path d={roadPath(group)} stroke="#8a6a3a" strokeWidth="14" fill="none" strokeLinecap="round"/>
+          <path d={roadPath(group)} stroke="#f6f0e6" strokeWidth="9" fill="none" strokeLinecap="round"/>
+        </g>))}
+      {tile.monastery ? <path d="M50 26 L64 40 V60 H36 V40 Z" fill="#7d1f2b" stroke="#f6f0e6" strokeWidth="1.5"/> : null}
+      {tile.pennant >= 0 ? <path d="M50 16 L60 24 L50 32 Z" fill="#e4b15a" stroke="#10211a" strokeWidth="1"/> : null}
       {meeple ? <circle cx="50" cy="50" r="7" fill={meeple} stroke="#10211a" strokeWidth="2"/> : null}
     </svg>);
 }

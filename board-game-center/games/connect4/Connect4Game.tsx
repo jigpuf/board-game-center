@@ -1,6 +1,7 @@
 import { connect4Manual } from './manual'
 import { useEffect, useState } from 'react'
 import { GameShell } from '../../components/GameShell'
+import { ModeToggle } from '../../components/ModeToggle'
 import { cn } from '../../lib/cn'
 import { gameById } from '../registry'
 import { bestMove } from './ai'
@@ -45,26 +46,14 @@ export function Connect4Game() {
       onRestart={() => setState(createConnect4())}
     >
       <div className="bgc:mx-auto bgc:flex bgc:max-w-xl bgc:flex-col bgc:items-center bgc:gap-5">
-        <div className="bgc:inline-flex bgc:rounded-full bgc:bg-white/10 bgc:p-1">
-          {(
-            [
-              ['hot', 'Two players'],
-              ['cpu', 'Vs computer'],
-            ] as const
-          ).map(([value, label]) => (
-            <button
-              key={value}
-              type="button"
-              onClick={() => chooseMode(value)}
-              className={cn(
-                'bgc:rounded-full bgc:px-4 bgc:py-2 bgc:text-sm bgc:font-semibold',
-                mode === value ? 'bgc:bg-cream bgc:text-ink' : 'bgc:text-cream-dim',
-              )}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
+        <ModeToggle
+          value={mode}
+          options={[
+            ['hot', 'Two players'],
+            ['cpu', 'Vs computer'],
+          ]}
+          onChange={chooseMode}
+        />
         <div className="bgc-board bgc:w-full bgc:rounded-[2rem] bgc:bg-[#163e73] bgc:p-3 bgc:shadow-xl bgc:sm:p-4">
           <div className="bgc:grid bgc:grid-cols-7 bgc:gap-1.5 bgc:sm:gap-2">
             {Array.from({ length: COLS }, (_, column) => {
@@ -115,5 +104,5 @@ export function Connect4Game() {
 function DiscGlyph({ disc, preview, turn }: { disc: Disc | null; preview: boolean; turn: Disc }) {
   if (!disc && !preview) return null
   const color = (disc ?? turn) === 'red' ? 'bgc:bg-[#e24b4b]' : 'bgc:bg-[#f0c14a]'
-  return <span className={cn('bgc:h-[78%] bgc:w-[78%] bgc:rounded-full bgc:shadow-inner', color, !disc && 'bgc:opacity-40 bgc:group-hover:opacity-80 bgc:group-active:opacity-80')} />
+  return <span className={cn('bgc:h-[78%] bgc:w-[78%] bgc:rounded-full bgc:shadow-inner', color, !disc && 'bgc:opacity-0 bgc:group-hover:opacity-70 bgc:group-active:opacity-80')} />
 }

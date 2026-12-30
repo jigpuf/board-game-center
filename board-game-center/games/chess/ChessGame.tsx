@@ -18,7 +18,12 @@ import {
 } from './logic'
 
 const info = gameById('chess')
-const LETTER: Record<PieceSymbol, string> = { k: 'K', q: 'Q', r: 'R', b: 'B', n: 'N', p: 'P' }
+const GLYPH: Record<'w' | 'b', Record<PieceSymbol, string>> = {
+  w: { k: '♔', q: '♕', r: '♖', b: '♗', n: '♘', p: '♙' },
+  b: { k: '♚', q: '♛', r: '♜', b: '♝', n: '♞', p: '♟' },
+}
+const PIECE_FONT = '"Noto Sans Symbols 2", "Noto Sans Symbols", "Segoe UI Symbol", "Apple Symbols", "DejaVu Sans", serif'
+const FILES = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h']
 
 export function ChessGame() {
   const [state, setState] = useState<ChessSnapshot>(() => createChess())
@@ -90,7 +95,13 @@ export function ChessGame() {
       <div className="bgc:mx-auto bgc:flex bgc:w-full bgc:max-w-xl bgc:flex-col bgc:items-center bgc:gap-4">
         <div className="bgc-board bgc-wood bgc:w-full bgc:max-w-[36rem] bgc:rounded-2xl bgc:p-2 bgc:shadow-xl bgc:sm:p-3">
           <div className="bgc:relative">
-            <div className="bgc:grid bgc:aspect-square bgc:w-full bgc:grid-cols-8 bgc:grid-rows-8 bgc:overflow-hidden bgc:rounded-md">
+            <div className="bgc:grid bgc:grid-cols-[1.1rem_minmax(0,1fr)] bgc:grid-rows-[minmax(0,1fr)_1.1rem] bgc:gap-x-1">
+              <div className="bgc:flex bgc:flex-col bgc:justify-around bgc:py-0.5 bgc:text-center bgc:text-[10px] bgc:font-semibold bgc:text-cream/80">
+                {[8, 7, 6, 5, 4, 3, 2, 1].map((rank) => (
+                  <span key={rank}>{rank}</span>
+                ))}
+              </div>
+              <div className="bgc:grid bgc:aspect-square bgc:w-full bgc:grid-cols-8 bgc:grid-rows-8 bgc:overflow-hidden bgc:rounded-md">
               {board.map((row, rank) =>
                 row.map((cell, file) => {
                   const light = (rank + file) % 2 === 0
@@ -112,21 +123,13 @@ export function ChessGame() {
                       }}
                       onClick={() => onSquare(cell.square)}
                       className={cn(
-                        'bgc:relative bgc:flex bgc:touch-none bgc:items-center bgc:justify-center bgc:text-lg bgc:font-bold bgc:sm:text-2xl',
+                        'bgc:relative bgc:flex bgc:touch-none bgc:items-center bgc:justify-center',
                         light ? 'bgc:bg-[#efe6d4] bgc:text-ink' : 'bgc:bg-[#3e7a57] bgc:text-cream',
                         selected === cell.square && 'bgc:ring-4 bgc:ring-inset bgc:ring-brass',
                         last && 'bgc:brightness-110',
                         checkedKing === cell.square && 'bgc:bg-[#a33b3b] bgc:text-cream',
                       )}
                     >
-                      {file === 0 ? (
-                        <span className="bgc:pointer-events-none bgc:absolute bgc:left-0.5 bgc:top-0.5 bgc:text-[9px] bgc:font-semibold bgc:opacity-70">{8 - rank}</span>
-                      ) : null}
-                      {rank === 7 ? (
-                        <span className="bgc:pointer-events-none bgc:absolute bgc:bottom-0.5 bgc:right-0.5 bgc:text-[9px] bgc:font-semibold bgc:opacity-70">
-                          {cell.square[0]}
-                        </span>
-                      ) : null}
                       {target ? (
                         <span
                           className={cn(
@@ -135,20 +138,18 @@ export function ChessGame() {
                           )}
                         />
                       ) : null}
-                      {cell.piece ? (
-                        <span
-                          className={cn(
-                            'bgc:pointer-events-none bgc:relative bgc:z-10 bgc:flex bgc:h-[70%] bgc:w-[70%] bgc:items-center bgc:justify-center bgc:rounded-full',
-                            cell.piece.color === 'w' ? 'bgc:bg-[#f7f1e4] bgc:text-ink' : 'bgc:bg-[#1b2420] bgc:text-cream',
-                          )}
-                        >
-                          {LETTER[cell.piece.type]}
-                        </span>
-                      ) : null}
+                      {cell.piece ? <PieceMark color={cell.piece.color} type={cell.piece.type} /> : null}
                     </button>
                   )
                 }),
               )}
+              </div>
+              <div />
+              <div className="bgc:grid bgc:grid-cols-8 bgc:pt-0.5 bgc:text-center bgc:text-[10px] bgc:font-semibold bgc:uppercase bgc:text-cream/80">
+                {FILES.map((file) => (
+                  <span key={file}>{file}</span>
+                ))}
+              </div>
             </div>
             {pending ? (
               <div className="bgc:absolute bgc:inset-0 bgc:flex bgc:items-center bgc:justify-center bgc:bg-ink/70 bgc:p-4">
@@ -160,9 +161,9 @@ export function ChessGame() {
                         key={piece}
                         type="button"
                         onClick={() => commit(pending.from, pending.to, piece)}
-                        className="bgc:flex bgc:h-12 bgc:w-12 bgc:items-center bgc:justify-center bgc:rounded-full bgc:bg-cream bgc:text-lg bgc:font-bold bgc:text-ink"
+                        className="bgc:flex bgc:h-12 bgc:w-12 bgc:items-center bgc:justify-center bgc:rounded-full bgc:bg-cream bgc:text-ink"
                       >
-                        {LETTER[piece]}
+                        <PieceMark color="b" type={piece} />
                       </button>
                     ))}
                   </div>
@@ -177,6 +178,23 @@ export function ChessGame() {
   )
 }
 
+function PieceMark({ color, type, compact = false }: { color: 'w' | 'b'; type: PieceSymbol; compact?: boolean }) {
+  return (
+    <span
+      aria-hidden
+      className="bgc:pointer-events-none bgc:relative bgc:z-10 bgc:leading-none"
+      style={{
+        fontFamily: PIECE_FONT,
+        fontSize: compact ? '1.05rem' : 'clamp(1.35rem, 6.4vw, 2.55rem)',
+        color: color === 'w' ? '#f7f1e4' : '#1b2420',
+        textShadow: color === 'w' ? '0 0 1px #1b2420, 0 1px 0 #1b2420, 0 0 2px #1b2420' : '0 1px 0 rgba(255,255,255,0.28)',
+      }}
+    >
+      {GLYPH[color][type]}
+    </span>
+  )
+}
+
 function Captured({ label, pieces, light }: { label: string; pieces: PieceSymbol[]; light: boolean }) {
   return (
     <div className="bgc:mt-3">
@@ -187,11 +205,11 @@ function Captured({ label, pieces, light }: { label: string; pieces: PieceSymbol
           <span
             key={`${piece}-${index}`}
             className={cn(
-              'bgc:flex bgc:h-7 bgc:w-7 bgc:items-center bgc:justify-center bgc:rounded-full bgc:text-xs bgc:font-bold',
+              'bgc:flex bgc:h-7 bgc:w-7 bgc:items-center bgc:justify-center bgc:rounded-full',
               light ? 'bgc:bg-cream bgc:text-ink' : 'bgc:bg-[#1b2420] bgc:text-cream',
             )}
           >
-            {LETTER[piece]}
+            <PieceMark color={light ? 'b' : 'w'} type={piece} compact />
           </span>
         ))}
       </div>

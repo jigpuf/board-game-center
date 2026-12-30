@@ -12,12 +12,32 @@ export function MinesweeperGame() {
     const [board, setBoard] = useState(() => freshBoard('beginner'));
     const [mode, setMode] = useState('dig');
     const [seconds, setSeconds] = useState(0);
+    const boardWrap = useRef(null);
+    const preferredSize = difficulty === 'beginner' ? 44 : difficulty === 'intermediate' ? 36 : 32;
+    const [cellSize, setCellSize] = useState(preferredSize);
+    const [wideBoard, setWideBoard] = useState(false);
     useEffect(() => {
         if (!board.started || board.phase !== 'play')
             return;
         const id = window.setInterval(() => setSeconds((value) => value + 1), 1000);
         return () => window.clearInterval(id);
     }, [board.started, board.phase]);
+    useEffect(() => {
+        const node = boardWrap.current;
+        if (!node)
+            return;
+        const update = () => {
+            const available = node.clientWidth - 16;
+            const fitted = Math.floor((available - Math.max(0, board.cols - 1)) / board.cols);
+            const nextSize = fitted >= 28 ? Math.min(preferredSize, Math.max(28, fitted)) : preferredSize;
+            setCellSize(nextSize);
+            setWideBoard(board.cols * nextSize + Math.max(0, board.cols - 1) + 16 > node.clientWidth);
+        };
+        update();
+        const observer = new ResizeObserver(update);
+        observer.observe(node);
+        return () => observer.disconnect();
+    }, [board.cols, preferredSize]);
     function reset(next = difficulty) {
         setDifficulty(next);
         setBoard(freshBoard(next));
@@ -25,9 +45,8 @@ export function MinesweeperGame() {
         setMode('dig');
     }
     const face = board.phase === 'lost' ? '😵' : board.phase === 'won' ? '😎' : '🙂';
-    const cellSize = difficulty === 'beginner' ? 44 : difficulty === 'intermediate' ? 36 : 32;
     return (<GameShell title={info.title} kicker={PRESETS[difficulty].label} status={board.phase === 'won' ? 'Clear' : board.phase === 'lost' ? 'Boom' : `${mineCounter(board)} mines`} manual={minesweeperManual} onRestart={() => reset()}>
-      <div className="bgc:mx-auto bgc:max-w-3xl">
+      <div ref={boardWrap} className="bgc:mx-auto bgc:max-w-6xl">
         <div className="bgc:flex bgc:flex-wrap bgc:items-center bgc:gap-2">
           {Object.keys(PRESETS).map((key) => (<Button key={key} variant={difficulty === key ? 'default' : 'outline'} onClick={() => reset(key)}>
               {PRESETS[key].label}
@@ -48,8 +67,9 @@ export function MinesweeperGame() {
             Flag
           </Button>
         </div>
-        <div className="bgc:mt-3 bgc:overflow-auto bgc:rounded-2xl bgc:border bgc:border-white/10 bgc:bg-[#1a3a2a] bgc:p-2">
-          <div className="bgc:mx-auto bgc:grid bgc:w-max bgc:gap-px" style={{ gridTemplateColumns: `repeat(${board.cols}, ${cellSize}px)` }}>
+        <div key={difficulty} className="bgc:mt-3 bgc:overflow-x-auto">
+          <div className="bgc:mx-auto bgc:w-max bgc:rounded-2xl bgc:border bgc:border-white/10 bgc:bg-[#1a3a2a] bgc:p-2">
+          <div className="bgc:grid bgc:gap-px" style={{ gridTemplateColumns: `repeat(${board.cols}, ${cellSize}px)` }}>
             {board.cells.map((cell, spot) => (<Square key={spot} size={cellSize} label={labelFor(cell)} ink={cell.revealed && !cell.mine ? NUMBER_INK[cell.adjacent] ?? '#10211a' : '#10211a'} fill={fillFor(cell)} onDig={() => {
                 const x = spot % board.cols;
                 const y = Math.floor(spot / board.cols);
@@ -67,7 +87,9 @@ export function MinesweeperGame() {
                 {glyph(cell)}
               </Square>))}
           </div>
+          </div>
         </div>
+        {wideBoard ? <p className="bgc:mt-2 bgc:text-center bgc:text-sm bgc:text-cream-dim">Swipe sideways to see every column.</p> : null}
       </div>
     </GameShell>);
 }
