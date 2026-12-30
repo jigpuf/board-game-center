@@ -52,10 +52,12 @@ const MANUALS: Record<string, Manual> = {
   'tank-artillery': tankArtilleryManual,
 }
 
+const MARK = 'bgc:h-11 bgc:w-11 bgc:shrink-0 bgc:sm:h-14 bgc:sm:w-14'
+
 function GameMark({ id, accent }: { id: string; accent: string }) {
   if (id === 'tic-tac-toe') {
     return (
-      <svg viewBox="0 0 80 80" className="bgc:h-16 bgc:w-16" aria-hidden>
+      <svg viewBox="0 0 80 80" className={MARK} aria-hidden>
         <rect x="8" y="8" width="64" height="64" rx="8" fill="#f6f0e6" />
         <path d="M32 8v64M48 8v64M8 32h64M8 48h64" stroke="#10211a" strokeWidth="2" />
         <path d="M16 18l10 10M26 18l-10 10M54 18l10 10M64 18l-10 10" stroke={accent} strokeWidth="3" />
@@ -65,7 +67,7 @@ function GameMark({ id, accent }: { id: string; accent: string }) {
   }
   if (id === 'super-tic-tac-toe') {
     return (
-      <svg viewBox="0 0 80 80" className="bgc:h-16 bgc:w-16" aria-hidden>
+      <svg viewBox="0 0 80 80" className={MARK} aria-hidden>
         <rect x="6" y="6" width="68" height="68" rx="8" fill="#f6f0e6" />
         <path d="M28 6v68M52 6v68M6 28h68M6 52h68" stroke="#10211a" strokeWidth="3" />
         <path d="M12 12h12M12 18h12M12 12v12M18 12v12" stroke={accent} strokeWidth="1.4" />
@@ -76,7 +78,7 @@ function GameMark({ id, accent }: { id: string; accent: string }) {
   }
   if (id === 'connect-4') {
     return (
-      <svg viewBox="0 0 80 80" className="bgc:h-16 bgc:w-16" aria-hidden>
+      <svg viewBox="0 0 80 80" className={MARK} aria-hidden>
         <rect x="6" y="10" width="68" height="58" rx="8" fill="#1d4e89" />
         {[0, 1, 2, 3].map((row) =>
           [0, 1, 2, 3, 4].map((col) => (
@@ -90,7 +92,7 @@ function GameMark({ id, accent }: { id: string; accent: string }) {
   }
   if (id === 'checkers') {
     return (
-      <svg viewBox="0 0 80 80" className="bgc:h-16 bgc:w-16" aria-hidden>
+      <svg viewBox="0 0 80 80" className={MARK} aria-hidden>
         <rect x="8" y="8" width="64" height="64" rx="6" fill="#e7d3b0" />
         {[0, 1, 2, 3].map((row) =>
           [0, 1, 2, 3].map((col) => (
@@ -111,7 +113,7 @@ function GameMark({ id, accent }: { id: string; accent: string }) {
   }
   if (id === 'chess') {
     return (
-      <svg viewBox="0 0 80 80" className="bgc:h-16 bgc:w-16" aria-hidden>
+      <svg viewBox="0 0 80 80" className={MARK} aria-hidden>
         <rect x="10" y="10" width="60" height="60" fill="#efe6d4" />
         <path d="M10 25h60M10 40h60M10 55h60M25 10v60M40 10v60M55 10v60" stroke="#3e7a57" strokeWidth="15" />
         <rect x="10" y="10" width="60" height="60" fill="none" stroke="#5c3a21" strokeWidth="4" />
@@ -122,7 +124,7 @@ function GameMark({ id, accent }: { id: string; accent: string }) {
   }
   if (id === 'backgammon') {
     return (
-      <svg viewBox="0 0 80 80" className="bgc:h-16 bgc:w-16" aria-hidden>
+      <svg viewBox="0 0 80 80" className={MARK} aria-hidden>
         <rect x="6" y="14" width="68" height="52" rx="6" fill="#6b4124" />
         <rect x="10" y="18" width="60" height="44" rx="3" fill="#1b6b43" />
         {[0, 1, 2, 3, 4].map((index) => (
@@ -135,7 +137,7 @@ function GameMark({ id, accent }: { id: string; accent: string }) {
   }
   if (id === 'catan') {
     return (
-      <svg viewBox="0 0 80 80" className="bgc:h-16 bgc:w-16" aria-hidden>
+      <svg viewBox="0 0 80 80" className={MARK} aria-hidden>
         <circle cx="40" cy="42" r="28" fill="#1a4f73" />
         <polygon points="40,18 54,26 54,42 40,50 26,42 26,26" fill="#8fbf63" />
         <polygon points="54,42 62,50 54,66 40,66 40,50" fill="#e4b15a" />
@@ -147,7 +149,7 @@ function GameMark({ id, accent }: { id: string; accent: string }) {
   }
   if (id === 'clue') {
     return (
-      <svg viewBox="0 0 80 80" className="bgc:h-16 bgc:w-16" aria-hidden>
+      <svg viewBox="0 0 80 80" className={MARK} aria-hidden>
         <rect x="10" y="12" width="60" height="56" rx="4" fill="#efe6d4" />
         <rect x="14" y="16" width="22" height="18" fill="#5c4a78" />
         <rect x="44" y="16" width="22" height="18" fill="#8d4548" />
@@ -160,7 +162,7 @@ function GameMark({ id, accent }: { id: string; accent: string }) {
   }
   if (id === 'guess-who') {
     return (
-      <svg viewBox="0 0 80 80" className="bgc:h-16 bgc:w-16" aria-hidden>
+      <svg viewBox="0 0 80 80" className={MARK} aria-hidden>
         <rect x="8" y="14" width="28" height="36" rx="6" fill="#f6f0e6" />
         <rect x="44" y="14" width="28" height="36" rx="6" fill="#f6f0e6" />
         <circle cx="22" cy="30" r="8" fill="#f0c7a0" />
@@ -176,7 +178,7 @@ function GameMark({ id, accent }: { id: string; accent: string }) {
   }
   if (id === 'labyrinth') {
     return (
-      <svg viewBox="0 0 80 80" className="bgc:h-16 bgc:w-16" aria-hidden>
+      <svg viewBox="0 0 80 80" className={MARK} aria-hidden>
         <rect x="12" y="12" width="56" height="56" rx="4" fill="#d7b98a" />
         <path d="M20 20h24v12H32v12h24v16H28V44H20z" fill="#2f6a45" />
         <circle cx="52" cy="52" r="5" fill={accent} />
@@ -185,7 +187,7 @@ function GameMark({ id, accent }: { id: string; accent: string }) {
   }
   if (id === 'scrabble') {
     return (
-      <svg viewBox="0 0 80 80" className="bgc:h-16 bgc:w-16" aria-hidden>
+      <svg viewBox="0 0 80 80" className={MARK} aria-hidden>
         <rect x="8" y="10" width="64" height="60" rx="6" fill="#1f6b45" />
         <rect x="18" y="20" width="14" height="16" rx="2" fill="#e37b67" />
         <rect x="34" y="20" width="14" height="16" rx="2" fill="#e4b15a" />
@@ -199,7 +201,7 @@ function GameMark({ id, accent }: { id: string; accent: string }) {
   }
   if (id === 'qwirkle') {
     return (
-      <svg viewBox="0 0 80 80" className="bgc:h-16 bgc:w-16" aria-hidden>
+      <svg viewBox="0 0 80 80" className={MARK} aria-hidden>
         <rect x="8" y="14" width="64" height="52" rx="8" fill="#241c16" />
         <circle cx="22" cy="30" r="7" fill={TILE_INK.red} />
         <rect x="36" y="23" width="14" height="14" fill={TILE_INK.orange} />
@@ -212,7 +214,7 @@ function GameMark({ id, accent }: { id: string; accent: string }) {
   }
   if (id === 'risk') {
     return (
-      <svg viewBox="0 0 80 80" className="bgc:h-16 bgc:w-16" aria-hidden>
+      <svg viewBox="0 0 80 80" className={MARK} aria-hidden>
         <rect x="6" y="14" width="68" height="52" rx="8" fill="#14324a" />
         <path d="M16 36c6-10 16-14 24-8 6 4 8 2 14-4 8 6 16 8 18 16-6 8-14 6-22 10-8 2-16 8-24 4-8-4-14-8-10-18z" fill={accent} />
         <path d="M48 28c8 2 14 8 12 14" fill="none" stroke="#8fd0cb" strokeWidth="2" strokeDasharray="3 2" />
@@ -223,7 +225,7 @@ function GameMark({ id, accent }: { id: string; accent: string }) {
   }
   if (id === 'seven-wonders') {
     return (
-      <svg viewBox="0 0 80 80" className="bgc:h-16 bgc:w-16" aria-hidden>
+      <svg viewBox="0 0 80 80" className={MARK} aria-hidden>
         <path d="M10 62 L40 14 L70 62 Z" fill={accent} />
         <path d="M24 62 L40 32 L56 62 Z" fill="#10211a" />
       </svg>
@@ -231,7 +233,7 @@ function GameMark({ id, accent }: { id: string; accent: string }) {
   }
   if (id === 'hangman') {
     return (
-      <svg viewBox="0 0 80 80" className="bgc:h-16 bgc:w-16" aria-hidden>
+      <svg viewBox="0 0 80 80" className={MARK} aria-hidden>
         <path d="M18 64 H62 M26 64 V22 H52 M52 22 V30" stroke={accent} strokeWidth="4" fill="none" />
         <circle cx="52" cy="38" r="6" fill="none" stroke="#f6f0e6" strokeWidth="3" />
         <path d="M52 44 V56 M52 48 L42 54 M52 48 L62 54" stroke="#f6f0e6" strokeWidth="3" fill="none" />
@@ -240,7 +242,7 @@ function GameMark({ id, accent }: { id: string; accent: string }) {
   }
   if (id === 'wordle') {
     return (
-      <svg viewBox="0 0 80 80" className="bgc:h-16 bgc:w-16" aria-hidden>
+      <svg viewBox="0 0 80 80" className={MARK} aria-hidden>
         <rect x="14" y="16" width="16" height="16" rx="3" fill="#3d8a4a" />
         <rect x="32" y="16" width="16" height="16" rx="3" fill={accent} />
         <rect x="50" y="16" width="16" height="16" rx="3" fill="#f6f0e6" />
@@ -252,7 +254,7 @@ function GameMark({ id, accent }: { id: string; accent: string }) {
   }
   if (id === 'rampart') {
     return (
-      <svg viewBox="0 0 80 80" className="bgc:h-16 bgc:w-16" aria-hidden>
+      <svg viewBox="0 0 80 80" className={MARK} aria-hidden>
         <rect x="8" y="18" width="28" height="48" fill="#1a4d73" />
         <rect x="36" y="18" width="36" height="48" fill="#6f8f4e" />
         <path d="M40 28 H68 V60 H40 V52 H60 V36 H40 Z" fill="#c4a265" />
@@ -263,7 +265,7 @@ function GameMark({ id, accent }: { id: string; accent: string }) {
   }
   if (id === 'minesweeper') {
     return (
-      <svg viewBox="0 0 80 80" className="bgc:h-16 bgc:w-16" aria-hidden>
+      <svg viewBox="0 0 80 80" className={MARK} aria-hidden>
         <rect x="12" y="14" width="56" height="52" rx="6" fill="#6f8f4e" />
         <rect x="18" y="20" width="14" height="14" rx="2" fill="#e7d7b8" />
         <text x="25" y="31" textAnchor="middle" fontSize="10" fontWeight="700" fill="#3d6fbf">1</text>
@@ -275,7 +277,7 @@ function GameMark({ id, accent }: { id: string; accent: string }) {
   }
   if (id === 'carcassonne') {
     return (
-      <svg viewBox="0 0 80 80" className="bgc:h-16 bgc:w-16" aria-hidden>
+      <svg viewBox="0 0 80 80" className={MARK} aria-hidden>
         <rect x="14" y="16" width="52" height="52" rx="6" fill="#d7c49a" />
         <path d="M14 16 H66 V32 H14 Z" fill="#6b5344" />
         <path d="M40 32 V68" stroke="#f6f0e6" strokeWidth="6" />
@@ -285,7 +287,7 @@ function GameMark({ id, accent }: { id: string; accent: string }) {
   }
   if (id === 'tank-artillery') {
     return (
-      <svg viewBox="0 0 80 80" className="bgc:h-16 bgc:w-16" aria-hidden>
+      <svg viewBox="0 0 80 80" className={MARK} aria-hidden>
         <rect x="8" y="18" width="64" height="46" rx="6" fill="#1d4e73" />
         <path d="M8 50 Q24 36 40 48 T72 40 V64 H8 Z" fill="#6f8f4e" />
         <rect x="16" y="42" width="14" height="6" rx="1" fill="#e4b15a" />
@@ -296,7 +298,7 @@ function GameMark({ id, accent }: { id: string; accent: string }) {
   }
   if (id === 'battleship') {
     return (
-      <svg viewBox="0 0 80 80" className="bgc:h-16 bgc:w-16" aria-hidden>
+      <svg viewBox="0 0 80 80" className={MARK} aria-hidden>
         <rect x="10" y="14" width="60" height="52" rx="4" fill="#1a4d73" />
         {[0, 1, 2, 3].map((row) =>
           [0, 1, 2, 3].map((col) => (
@@ -309,7 +311,7 @@ function GameMark({ id, accent }: { id: string; accent: string }) {
     )
   }
   return (
-    <svg viewBox="0 0 80 80" className="bgc:h-16 bgc:w-16" aria-hidden>
+    <svg viewBox="0 0 80 80" className={MARK} aria-hidden>
       <rect x="14" y="18" width="28" height="40" rx="4" fill="#f6f0e6" />
       <rect x="30" y="12" width="28" height="40" rx="4" fill={accent} />
       <text x="44" y="38" textAnchor="middle" fontSize="16" fontWeight="700" fill="#10211a">
@@ -323,32 +325,42 @@ function GameCard({ game }: { game: GameInfo }) {
   const { openGame } = useGameNav()
   const manual = MANUALS[game.id]
   return (
-    <div className="bgc:group bgc:flex bgc:w-full bgc:flex-col bgc:rounded-3xl bgc:border bgc:border-white/10 bgc:bg-parlor/80 bgc:p-4 bgc:text-left bgc:shadow-lg bgc:transition bgc:hover:-translate-y-0.5 bgc:hover:border-white/25">
-      <div className="bgc:flex bgc:items-start bgc:justify-between bgc:gap-3">
+    <div className="bgc:group bgc:flex bgc:w-full bgc:gap-3 bgc:rounded-2xl bgc:border bgc:border-white/10 bgc:bg-parlor/80 bgc:p-3 bgc:text-left bgc:shadow-md bgc:transition bgc:hover:border-white/25 bgc:sm:flex-col bgc:sm:rounded-3xl bgc:sm:p-4">
+      <div className="bgc:flex bgc:items-start bgc:justify-between bgc:gap-3 bgc:sm:w-full">
         <GameMark id={game.id} accent={game.accent} />
         <span
-          className="bgc:rounded-full bgc:px-2 bgc:py-1 bgc:text-[11px] bgc:font-semibold bgc:uppercase bgc:tracking-wide bgc:text-ink"
+          className="bgc:hidden bgc:max-w-[9rem] bgc:truncate bgc:rounded-full bgc:px-2.5 bgc:py-1 bgc:text-[11px] bgc:font-semibold bgc:uppercase bgc:tracking-wide bgc:text-ink bgc:sm:inline"
           style={{ background: game.accent }}
         >
           {game.players}
         </span>
       </div>
-      <h2 className="bgc:mt-4 bgc:font-display bgc:text-3xl bgc:leading-none bgc:text-cream">{game.title}</h2>
-      <p className="bgc:mt-2 bgc:flex-1 bgc:text-sm bgc:leading-relaxed bgc:text-cream-dim">{game.blurb}</p>
-      <div className="bgc:mt-4 bgc:flex bgc:items-center bgc:justify-between bgc:gap-2">
-        <button type="button" onClick={() => openGame(game.id)} className="bgc:inline-flex bgc:min-h-11 bgc:items-center bgc:text-sm bgc:font-semibold bgc:text-brass">
-          Play this table
-        </button>
-        {manual ? (
-          <ManualDialog
-            manual={manual}
-            trigger={
-              <button type="button" className="bgc:inline-flex bgc:min-h-11 bgc:items-center bgc:rounded-full bgc:bg-white/10 bgc:px-3 bgc:text-sm bgc:font-semibold bgc:text-cream">
-                How to play
-              </button>
-            }
-          />
-        ) : null}
+      <div className="bgc:min-w-0 bgc:flex-1">
+        <div className="bgc:flex bgc:items-start bgc:justify-between bgc:gap-2">
+          <h2 className="bgc:font-display bgc:text-xl bgc:leading-tight bgc:text-cream bgc:sm:text-2xl">{game.title}</h2>
+          <span
+            className="bgc:max-w-[7.5rem] bgc:shrink-0 bgc:truncate bgc:rounded-full bgc:px-2 bgc:py-0.5 bgc:text-[10px] bgc:font-semibold bgc:uppercase bgc:tracking-wide bgc:text-ink bgc:sm:hidden"
+            style={{ background: game.accent }}
+          >
+            {game.players}
+          </span>
+        </div>
+        <p className="bgc:mt-1 bgc:line-clamp-2 bgc:text-sm bgc:leading-snug bgc:text-cream-dim bgc:sm:mt-2 bgc:sm:line-clamp-none bgc:sm:leading-relaxed">{game.blurb}</p>
+        <div className="bgc:mt-1 bgc:flex bgc:items-center bgc:justify-between bgc:gap-2 bgc:sm:mt-3">
+          <button type="button" onClick={() => openGame(game.id)} className="bgc:inline-flex bgc:min-h-11 bgc:items-center bgc:text-sm bgc:font-semibold bgc:text-brass">
+            Play this table
+          </button>
+          {manual ? (
+            <ManualDialog
+              manual={manual}
+              trigger={
+                <button type="button" className="bgc:inline-flex bgc:min-h-11 bgc:items-center bgc:rounded-full bgc:bg-white/10 bgc:px-3 bgc:text-sm bgc:font-semibold bgc:text-cream">
+                  How to play
+                </button>
+              }
+            />
+          ) : null}
+        </div>
       </div>
     </div>
   )
@@ -357,19 +369,19 @@ function GameCard({ game }: { game: GameInfo }) {
 export function Lobby() {
   return (
     <div className="bgc:min-h-full">
-      <header className="bgc:mx-auto bgc:flex bgc:max-w-6xl bgc:items-center bgc:justify-between bgc:px-5 bgc:py-5">
+      <header className="bgc:mx-auto bgc:flex bgc:max-w-6xl bgc:items-center bgc:justify-between bgc:gap-3 bgc:px-4 bgc:py-4 bgc:sm:px-5 bgc:sm:py-5">
         <p className="bgc:flex bgc:gap-2 bgc:font-display bgc:text-xl bgc:text-cream">
           <span>The</span>
           <span>Parlor</span>
         </p>
         <div className="bgc:flex bgc:items-center bgc:gap-2">
           <p className="bgc:rounded-full bgc:bg-brass bgc:px-3 bgc:py-1 bgc:text-sm bgc:font-bold bgc:tracking-wide bgc:text-ink">{APP_VERSION}</p>
-          <p className="bgc:text-xs bgc:font-semibold bgc:uppercase bgc:tracking-[0.18em] bgc:text-cream-dim">Pass and play</p>
+          <p className="bgc:hidden bgc:text-xs bgc:font-semibold bgc:uppercase bgc:tracking-[0.18em] bgc:text-cream-dim bgc:sm:block">Pass and play</p>
         </div>
       </header>
-      <section className="bgc:mx-auto bgc:max-w-6xl bgc:px-5 bgc:pb-16">
+      <section className="bgc:mx-auto bgc:max-w-6xl bgc:px-4 bgc:pb-16 bgc:sm:px-5">
         <p className="bgc:text-sm bgc:font-semibold bgc:uppercase bgc:tracking-[0.22em] bgc:text-brass">Board Game Center</p>
-        <h1 className="bgc:mt-3 bgc:max-w-xl bgc:font-display bgc:text-5xl bgc:leading-[0.95] bgc:text-cream bgc:sm:text-6xl">
+        <h1 className="bgc:mt-3 bgc:max-w-xl bgc:font-display bgc:text-4xl bgc:leading-[0.95] bgc:text-cream bgc:sm:text-6xl">
           Pull up a chair.
         </h1>
         <p className="bgc:mt-4 bgc:max-w-xl bgc:text-base bgc:leading-relaxed bgc:text-cream-dim">

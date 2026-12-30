@@ -1,5 +1,6 @@
 // Generated from board-game-center/games/chess/ChessGame.tsx. Edit that file, then run node scripts/build-cra-dropin.mjs.
 import { chessManual } from './manual';
+import { ChessPiece } from './pieces';
 import { useState } from 'react';
 import { GameShell } from '../../components/GameShell';
 import { draggedThisGesture, startPieceDrag } from '../../lib/drag';
@@ -7,7 +8,7 @@ import { cn } from '../../lib/cn';
 import { gameById } from '../registry';
 import { capturedPieces, createChess, kingSquare, playMove, PROMOTION_PIECES, rankedBoard, sideName, targetsFrom, } from './logic';
 const info = gameById('chess');
-const LETTER = { k: 'K', q: 'Q', r: 'R', b: 'B', n: 'N', p: 'P' };
+const FILES = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'];
 export function ChessGame() {
     const [state, setState] = useState(() => createChess());
     const [selected, setSelected] = useState(null);
@@ -55,11 +56,11 @@ export function ChessGame() {
             setState(createChess());
             setSelected(null);
             setPending(null);
-        }} aside={<div className="bgc:rounded-3xl bgc:border bgc:border-white/10 bgc:bg-parlor/80 bgc:p-4">
-          <h2 className="bgc:font-display bgc:text-2xl">Score sheet</h2>
-          <Captured label="White took" pieces={lost.b} light={false}/>
-          <Captured label="Black took" pieces={lost.w} light/>
-          <ol className="bgc:mt-4 bgc:max-h-80 bgc:space-y-1 bgc:overflow-y-auto bgc:text-sm bgc:text-cream-dim">
+        }} aside={<div className="bgc:rounded-3xl bgc:border bgc:border-white/10 bgc:bg-parlor/80 bgc:p-3">
+          <h2 className="bgc:font-display bgc:text-xl">Score sheet</h2>
+          <Captured label="White took" pieces={lost.b} color="b"/>
+          <Captured label="Black took" pieces={lost.w} color="w"/>
+          <ol className="bgc:mt-2 bgc:max-h-80 bgc:space-y-0.5 bgc:overflow-y-auto bgc:text-sm bgc:text-cream-dim">
             {state.history.length === 0 ? <li>No moves yet.</li> : null}
             {Array.from({ length: Math.ceil(state.history.length / 2) }, (_, index) => (<li key={index} className="bgc:grid bgc:grid-cols-[2rem_1fr_1fr] bgc:gap-2">
                 <span>{index + 1}.</span>
@@ -71,7 +72,11 @@ export function ChessGame() {
       <div className="bgc:mx-auto bgc:flex bgc:w-full bgc:max-w-xl bgc:flex-col bgc:items-center bgc:gap-4">
         <div className="bgc-board bgc-wood bgc:w-full bgc:max-w-[36rem] bgc:rounded-2xl bgc:p-2 bgc:shadow-xl bgc:sm:p-3">
           <div className="bgc:relative">
-            <div className="bgc:grid bgc:aspect-square bgc:w-full bgc:grid-cols-8 bgc:grid-rows-8 bgc:overflow-hidden bgc:rounded-md">
+            <div className="bgc:grid bgc:grid-cols-[1.1rem_minmax(0,1fr)] bgc:grid-rows-[minmax(0,1fr)_1.1rem] bgc:gap-x-1">
+              <div className="bgc:flex bgc:flex-col bgc:justify-around bgc:py-0.5 bgc:text-center bgc:text-[10px] bgc:font-semibold bgc:text-cream/80">
+                {[8, 7, 6, 5, 4, 3, 2, 1].map((rank) => (<span key={rank}>{rank}</span>))}
+              </div>
+              <div className="bgc:grid bgc:aspect-square bgc:w-full bgc:grid-cols-8 bgc:grid-rows-8 bgc:overflow-hidden bgc:rounded-md">
               {board.map((row, rank) => row.map((cell, file) => {
             const light = (rank + file) % 2 === 0;
             const target = targets.find((item) => item.to === cell.square);
@@ -85,24 +90,27 @@ export function ChessGame() {
                         if (dest)
                             dragTo(from, dest);
                     });
-                }} onClick={() => onSquare(cell.square)} className={cn('bgc:relative bgc:flex bgc:touch-none bgc:items-center bgc:justify-center bgc:text-lg bgc:font-bold bgc:sm:text-2xl', light ? 'bgc:bg-[#efe6d4] bgc:text-ink' : 'bgc:bg-[#3e7a57] bgc:text-cream', selected === cell.square && 'bgc:ring-4 bgc:ring-inset bgc:ring-brass', last && 'bgc:brightness-110', checkedKing === cell.square && 'bgc:bg-[#a33b3b] bgc:text-cream')}>
-                      {file === 0 ? (<span className="bgc:pointer-events-none bgc:absolute bgc:left-0.5 bgc:top-0.5 bgc:text-[9px] bgc:font-semibold bgc:opacity-70">{8 - rank}</span>) : null}
-                      {rank === 7 ? (<span className="bgc:pointer-events-none bgc:absolute bgc:bottom-0.5 bgc:right-0.5 bgc:text-[9px] bgc:font-semibold bgc:opacity-70">
-                          {cell.square[0]}
-                        </span>) : null}
+                }} onClick={() => onSquare(cell.square)} className={cn('bgc:relative bgc:flex bgc:touch-none bgc:items-center bgc:justify-center', light ? 'bgc:bg-[#efe6d4] bgc:text-ink' : 'bgc:bg-[#3e7a57] bgc:text-cream', selected === cell.square && 'bgc:ring-4 bgc:ring-inset bgc:ring-brass', last && 'bgc:brightness-110', checkedKing === cell.square && 'bgc:bg-[#a33b3b] bgc:text-cream')}>
                       {target ? (<span className={cn('bgc:pointer-events-none bgc:absolute bgc:inset-0 bgc:bg-brass/35', cell.piece && 'bgc:inset-[8%] bgc:rounded-full bgc:border-4 bgc:border-brass bgc:bg-transparent')}/>) : null}
-                      {cell.piece ? (<span className={cn('bgc:pointer-events-none bgc:relative bgc:z-10 bgc:flex bgc:h-[70%] bgc:w-[70%] bgc:items-center bgc:justify-center bgc:rounded-full', cell.piece.color === 'w' ? 'bgc:bg-[#f7f1e4] bgc:text-ink' : 'bgc:bg-[#1b2420] bgc:text-cream')}>
-                          {LETTER[cell.piece.type]}
-                        </span>) : null}
+                      {cell.piece ? <span className="bgc:relative bgc:z-10 bgc:flex bgc:h-full bgc:w-full bgc:items-center bgc:justify-center">
+                        <ChessPiece color={cell.piece.color} type={cell.piece.type}/>
+                      </span> : null}
                     </button>);
         }))}
+              </div>
+              <div />
+              <div className="bgc:grid bgc:grid-cols-8 bgc:pt-0.5 bgc:text-center bgc:text-[10px] bgc:font-semibold bgc:uppercase bgc:text-cream/80">
+                {FILES.map((file) => (<span key={file}>{file}</span>))}
+              </div>
             </div>
             {pending ? (<div className="bgc:absolute bgc:inset-0 bgc:flex bgc:items-center bgc:justify-center bgc:bg-ink/70 bgc:p-4">
                 <div className="bgc:rounded-2xl bgc:bg-panel bgc:p-4 bgc:text-center">
                   <p className="bgc:font-display bgc:text-2xl">Promote the pawn</p>
                   <div className="bgc:mt-3 bgc:flex bgc:gap-2">
-                    {PROMOTION_PIECES.map((piece) => (<button key={piece} type="button" onClick={() => commit(pending.from, pending.to, piece)} className="bgc:flex bgc:h-12 bgc:w-12 bgc:items-center bgc:justify-center bgc:rounded-full bgc:bg-cream bgc:text-lg bgc:font-bold bgc:text-ink">
-                        {LETTER[piece]}
+                    {PROMOTION_PIECES.map((piece) => (<button key={piece} type="button" onClick={() => commit(pending.from, pending.to, piece)} className="bgc:flex bgc:h-14 bgc:w-14 bgc:items-center bgc:justify-center bgc:rounded-2xl bgc:bg-[#3e7a57]">
+                        <span style={{ display: 'block', width: 40, height: 40 }}>
+                          <ChessPiece color={state.turn} type={piece}/>
+                        </span>
                       </button>))}
                   </div>
                 </div>
@@ -113,13 +121,13 @@ export function ChessGame() {
       </div>
     </GameShell>);
 }
-function Captured({ label, pieces, light }) {
-    return (<div className="bgc:mt-3">
-      <p className="bgc:text-xs bgc:uppercase bgc:tracking-wide bgc:text-cream-dim">{label}</p>
-      <div className="bgc:mt-1 bgc:flex bgc:flex-wrap bgc:gap-1">
+function Captured({ label, pieces, color }) {
+    return (<div className="bgc:mt-2 bgc:flex bgc:items-center bgc:gap-2">
+      <p className="bgc:w-[5.6rem] bgc:shrink-0 bgc:text-xs bgc:uppercase bgc:tracking-wide bgc:text-cream-dim">{label}</p>
+      <div className="bgc:flex bgc:min-w-0 bgc:flex-wrap bgc:items-center bgc:gap-0.5">
         {pieces.length === 0 ? <span className="bgc:text-sm bgc:text-cream-dim">None</span> : null}
-        {pieces.map((piece, index) => (<span key={`${piece}-${index}`} className={cn('bgc:flex bgc:h-7 bgc:w-7 bgc:items-center bgc:justify-center bgc:rounded-full bgc:text-xs bgc:font-bold', light ? 'bgc:bg-cream bgc:text-ink' : 'bgc:bg-[#1b2420] bgc:text-cream')}>
-            {LETTER[piece]}
+        {pieces.map((piece, index) => (<span key={`${piece}-${index}`} className={cn('bgc:flex bgc:h-7 bgc:w-7 bgc:items-center bgc:justify-center bgc:rounded-md', color === 'w' ? 'bgc:bg-[#3e7a57]' : 'bgc:bg-[#efe6d4]')}>
+            <ChessPiece color={color} type={piece} className="bgc:h-6 bgc:w-6"/>
           </span>))}
       </div>
     </div>);

@@ -110,8 +110,8 @@ function Table({ game, onGame }) {
     const rows = points.maxY - points.minY + 1;
     const scale = Math.min(1, width / (cols * 52));
     return (<div className="bgc:grid bgc:gap-4 bgc:lg:grid-cols-[minmax(0,1fr)_18rem]">
-      <div ref={frame} className="bgc-board bgc:min-w-0 bgc:overflow-auto">
-        <div style={{ width: cols * 52 * scale, height: rows * 52 * scale }}>
+      <div ref={frame} className="bgc-board bgc:min-w-0 bgc:overflow-auto bgc:rounded-2xl bgc:border bgc:border-white/10 bgc:bg-[#1a1612] bgc:p-3">
+        <div className="bgc:mx-auto" style={{ width: cols * 52 * scale, height: rows * 52 * scale }}>
           <div className="bgc:grid bgc:gap-1" style={{ width: cols * 52, height: rows * 52, transform: `scale(${scale})`, transformOrigin: 'top left', gridTemplateColumns: `repeat(${cols}, 48px)` }}>
             {Array.from({ length: rows }, (_, row) => Array.from({ length: cols }, (_, col) => {
             const x = points.minX + col;
@@ -182,7 +182,8 @@ function Table({ game, onGame }) {
             </li>))}
         </ul>
         <p className="bgc:mt-4 bgc:text-sm bgc:text-cream-dim">{game.bag.length} tiles in the bag.</p>
-        <div className="bgc:mt-3 bgc:flex bgc:flex-wrap bgc:gap-1" aria-label="Tile colors">
+        <p className="bgc:mt-4 bgc:text-sm bgc:font-semibold">Colors and shapes</p>
+        <div className="bgc:mt-2 bgc:flex bgc:flex-wrap bgc:gap-1" aria-label="Tile colors">
           {['red', 'orange', 'yellow', 'green', 'blue', 'purple'].map((color, index) => (<span key={color} className="bgc:rounded-lg bgc:bg-[#241c16] bgc:p-1" title={color} aria-label={color}>
               <ShapeMark tile={{ id: -1 - index, color, shape: ['circle', 'square', 'diamond', 'clover', 'star4', 'star8'][index] }}/>
             </span>))}
@@ -233,5 +234,5 @@ function TurnLabel({ game }) {
     </span>);
 }
 function Pawn({ color }) {
-    return <i aria-hidden className="bgc:inline-block bgc:h-4 bgc:w-4 bgc:shrink-0 bgc:rounded-full bgc:border bgc:border-black/40" style={{ background: color }}/>;
+    return <i aria-hidden className="bgc:inline-block bgc:h-4 bgc:w-4 bgc:shrink-0 bgc:rounded-full bgc:border-2 bgc:border-cream/70" style={{ background: color }}/>;
 }

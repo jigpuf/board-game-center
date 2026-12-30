@@ -2,6 +2,7 @@
 import { ticTacToeManual } from './manual';
 import { useEffect, useState } from 'react';
 import { GameShell } from '../../components/GameShell';
+import { ModeToggle } from '../../components/ModeToggle';
 import { cn } from '../../lib/cn';
 import { gameById } from '../registry';
 import { bestMove } from './ai';
@@ -38,14 +39,10 @@ export function TicTacToeGame() {
     const locked = state.status !== 'playing' || (mode === 'cpu' && state.turn === 'O');
     return (<GameShell title={info.title} kicker={info.players} status={statusText(state, mode)} manual={ticTacToeManual} onRestart={() => setState(createTicTacToe())}>
       <div className="bgc:mx-auto bgc:flex bgc:max-w-md bgc:flex-col bgc:items-center bgc:gap-5">
-        <div className="bgc:inline-flex bgc:rounded-full bgc:bg-white/10 bgc:p-1">
-          {[
+        <ModeToggle value={mode} options={[
             ['hot', 'Two players'],
             ['cpu', 'Vs computer'],
-        ].map(([value, label]) => (<button key={value} type="button" onClick={() => chooseMode(value)} className={cn('bgc:rounded-full bgc:px-4 bgc:py-2 bgc:text-sm bgc:font-semibold', mode === value ? 'bgc:bg-cream bgc:text-ink' : 'bgc:text-cream-dim')}>
-              {label}
-            </button>))}
-        </div>
+        ]} onChange={chooseMode}/>
         <div className="bgc-felt bgc:grid bgc:w-full bgc:grid-cols-3 bgc:gap-2 bgc:rounded-3xl bgc:p-3 bgc:shadow-xl bgc:sm:gap-3 bgc:sm:p-4">
           {state.board.map((cell, index) => {
             const winning = state.line?.includes(index);

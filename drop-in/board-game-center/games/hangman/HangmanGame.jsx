@@ -80,21 +80,21 @@ function Table({ game, onGuess }) {
         window.addEventListener('keydown', onKey);
         return () => window.removeEventListener('keydown', onKey);
     }, [onGuess]);
-    return (<div className="bgc:mx-auto bgc:grid bgc:max-w-3xl bgc:gap-4 bgc:lg:grid-cols-[220px_1fr]">
+    return (<div className="bgc:mx-auto bgc:grid bgc:max-w-3xl bgc:items-center bgc:gap-4 bgc:lg:grid-cols-[220px_1fr]">
       <Gallows misses={missCount}/>
-      <div>
+      <div className="bgc:text-center bgc:lg:text-left">
         <p className="bgc:text-sm bgc:uppercase bgc:tracking-[0.16em] bgc:text-brass">
           {game.category}
           {game.hint ? ` · ${game.hint}` : ''}
         </p>
-        <div className="bgc:mt-3 bgc:flex bgc:flex-wrap bgc:gap-2" aria-label="Word">
+        <div className="bgc:mt-3 bgc:flex bgc:flex-wrap bgc:justify-center bgc:gap-2 bgc:lg:justify-start" aria-label="Word">
           {cells.map((cell, index) => (<span key={`${index}-${cell}`} className={`bgc:inline-flex bgc:min-h-11 bgc:min-w-8 bgc:items-center bgc:justify-center bgc:font-display bgc:text-3xl ${cell === ' ' ? 'bgc:w-4' : 'bgc:border-b-2 bgc:border-brass bgc:px-1'}`}>
               {cell === '_' ? '' : cell}
             </span>))}
         </div>
         <p className="bgc:mt-3 bgc:text-sm bgc:text-cream-dim">Wrong guesses {missCount} / {MAX_MISSES}</p>
         {game.phase !== 'play' ? (<p className="bgc:mt-2 bgc:font-display bgc:text-2xl">{game.phase === 'won' ? 'You solved it.' : `The word was ${game.secret}.`}</p>) : null}
-        <div className="bgc:mt-4 bgc:flex bgc:flex-wrap bgc:gap-2">
+        <div className="bgc:mt-4 bgc:grid bgc:grid-cols-7 bgc:gap-2 bgc:sm:grid-cols-[repeat(13,minmax(2.75rem,1fr))]">
           {LETTERS.map((letter) => {
             const used = game.guesses.includes(letter);
             const hit = used && game.secret.includes(letter);

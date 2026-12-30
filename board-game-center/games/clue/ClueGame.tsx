@@ -395,11 +395,11 @@ function Mansion({ game, spots, passage, onMove, onPassage }: { game: ClueState;
         return (
           <div
             key={room}
-            className="bgc:pointer-events-none bgc:absolute bgc:flex bgc:flex-col bgc:items-center bgc:justify-start bgc:pt-1 bgc:text-center bgc:text-cream"
+            className="bgc:pointer-events-none bgc:absolute bgc:flex bgc:flex-col bgc:items-center bgc:justify-start bgc:px-0.5 bgc:pt-1 bgc:text-center bgc:text-cream"
             style={{ left: `${(minX / 23) * 100}%`, top: `${(minY / 23) * 100}%`, width: `${((maxX - minX + 1) / 23) * 100}%`, height: `${((maxY - minY + 1) / 23) * 100}%` }}
           >
-            <RoomIcon room={room} className="bgc:h-4 bgc:w-4 bgc:sm:h-6 bgc:sm:w-6" />
-            <p className="bgc:text-[10px] bgc:font-semibold bgc:uppercase bgc:tracking-wide bgc:sm:text-xs">{roomLabel(room)}</p>
+            <RoomIcon room={room} className="bgc:h-3.5 bgc:w-3.5 bgc:sm:h-6 bgc:sm:w-6" />
+            <p className="bgc:max-w-full bgc:text-[9px] bgc:font-semibold bgc:uppercase bgc:leading-tight bgc:tracking-wide bgc:sm:text-xs">{roomLabel(room)}</p>
             <span className="bgc:mt-0.5 bgc:flex bgc:gap-0.5">
               {weapons.map((item) => (
                 <WeaponIcon key={item} weapon={item} className="bgc:h-3 bgc:w-3" />

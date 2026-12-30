@@ -88,7 +88,7 @@ export function CheckersGame() {
         }))}
           </div>
         </div>
-        <div className="bgc:flex bgc:w-full bgc:max-w-xs bgc:flex-col bgc:gap-3">
+        <div className="bgc:flex bgc:w-full bgc:max-w-[36rem] bgc:flex-col bgc:gap-3">
           <div className="bgc:flex bgc:gap-6 bgc:text-sm bgc:text-cream-dim">
             <span>Black {counts.black}</span>
             <span>Red {counts.red}</span>
