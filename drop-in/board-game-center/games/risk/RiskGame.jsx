@@ -163,7 +163,13 @@ function Campaign({ game, onGame }) {
         </ul>
         {mine ? <Button className="bgc:mt-2" variant="secondary" disabled={!isSet(chosen.map((id) => hand.find((card) => card.id === id)).filter(Boolean))} onClick={() => apply(tradeCards(game, chosen))}>Trade set</Button> : null}
         <ul className="bgc:mt-4 bgc:space-y-1 bgc:text-sm bgc:text-cream-dim">
-          {game.names.map((name, index) => (<li key={name} className="bgc:flex bgc:justify-between"><span style={{ color: game.colors[index] }}>{name}</span><span>{game.cards[index].length} cards</span></li>))}
+          {game.names.map((name, index) => (<li key={name} className="bgc:flex bgc:items-center bgc:justify-between bgc:gap-2 bgc:text-cream">
+              <span className="bgc:flex bgc:items-center bgc:gap-2">
+                <i className="bgc:h-2.5 bgc:w-2.5 bgc:rounded-full bgc:border bgc:border-white/40" style={{ background: game.colors[index] }}/>
+                {name}
+              </span>
+              <span className="bgc:text-cream-dim">{game.cards[index].length} cards</span>
+            </li>))}
         </ul>
         <ul className="bgc:mt-3 bgc:space-y-1 bgc:text-xs bgc:text-cream-dim">
           {game.log.map((line) => <li key={line}>{line}</li>)}
@@ -239,11 +245,11 @@ function MapView({ map, owner, armies, colors, selected, targets = [], onSelect 
             <path d={territory.d} fill={color} stroke={selected === territory.id ? '#f6f0e6' : aimed ? '#e4b15a' : '#10211a'} strokeWidth={selected === territory.id || aimed ? 4 : 1.6}/>
             <g className="bgc:pointer-events-none">
               {playing && count !== undefined ? (<>
-                  <circle cx={x} cy={y} r={named ? 13 : 11} fill="#f6f0e6" opacity={0.94}/>
-                  <text x={x} y={y + 4} textAnchor="middle" fontSize="13" fontWeight="700" fill="#10211a">
+                  <circle cx={x} cy={y} r={named ? 18 : 16} fill="#f6f0e6" stroke="#10211a" strokeWidth="1.5" opacity={0.96}/>
+                  <text x={x} y={y + 6} textAnchor="middle" fontSize="18" fontWeight="700" fill="#10211a">
                     {count}
                   </text>
-                  {named ? (<text x={x} y={y - 16} textAnchor="middle" fontSize={nameSize} fontWeight="700" fill="#f6f0e6" stroke="#10211a" strokeWidth="3" paintOrder="stroke">
+                  {named ? (<text x={x} y={y - 22} textAnchor="middle" fontSize={nameSize} fontWeight="700" fill="#f6f0e6" stroke="#10211a" strokeWidth="3" paintOrder="stroke">
                       {caption}
                     </text>) : null}
                 </>) : (<>

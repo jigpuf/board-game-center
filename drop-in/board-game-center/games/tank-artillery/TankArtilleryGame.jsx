@@ -8,6 +8,13 @@ import { tankArtilleryManual } from './manual';
 import { aimHint, applyDamage, consumeShot, dealShots, generateTerrain, resolveVolley, settleTanks, tankHeight, WEAPONS, } from './logic';
 const info = gameById('tank-artillery');
 const WIDTH = 220;
+const AIM_SLIDER_CSS = `
+.bgc-aim{-webkit-appearance:none;appearance:none;width:100%;height:28px;background:transparent;accent-color:#e4b15a}
+.bgc-aim::-webkit-slider-runnable-track{height:8px;border-radius:999px;background:rgba(246,240,230,.28)}
+.bgc-aim::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:28px;height:28px;margin-top:-10px;border-radius:999px;background:#e4b15a;border:2px solid #f6f0e6}
+.bgc-aim::-moz-range-track{height:8px;border-radius:999px;background:rgba(246,240,230,.28)}
+.bgc-aim::-moz-range-thumb{width:28px;height:28px;border-radius:999px;background:#e4b15a;border:2px solid #f6f0e6}
+`;
 function start(mode, solo) {
     const terrain = generateTerrain(WIDTH);
     const tanks = [
@@ -182,20 +189,21 @@ export function TankArtilleryGame() {
           </div>
           <Button className="bgc:mt-4" onClick={() => { setBattle(start(mode, solo)); setSetup(false); }}>Roll out the tanks</Button>
         </div>) : (<div className="bgc:mx-auto bgc:max-w-4xl">
+          <style>{AIM_SLIDER_CSS}</style>
           <div className="bgc:mb-2 bgc:grid bgc:grid-cols-3 bgc:items-center bgc:gap-2 bgc:rounded-2xl bgc:bg-white/5 bgc:px-3 bgc:py-2 bgc:text-sm">
             <p>Wind {battle.wind > 0 ? `→ ${battle.wind}` : battle.wind < 0 ? `← ${Math.abs(battle.wind)}` : 'still'}</p>
             <p className="bgc:text-center bgc:text-cream-dim">{battle.note}</p>
             <p className="bgc:text-right">Fuel {battle.fuel}</p>
           </div>
-          <canvas ref={canvasRef} width={880} height={360} className="bgc:h-auto bgc:w-full bgc:rounded-2xl bgc:bg-[#16324a]"/>
+          <canvas ref={canvasRef} width={880} height={460} className="bgc:h-auto bgc:w-full bgc:rounded-2xl bgc:bg-[#16324a]"/>
           <div className="bgc:mt-3 bgc:grid bgc:gap-3 bgc:sm:grid-cols-2">
             <label className="bgc:text-sm">
               Angle {battle.angle}°
-              <input type="range" min={0} max={180} value={battle.angle} onChange={(event) => setBattle({ ...battle, angle: Number(event.target.value) })} className="bgc:mt-1 bgc:w-full" style={{ accentColor: '#e4b15a' }}/>
+              <input type="range" min={0} max={180} value={battle.angle} onChange={(event) => setBattle({ ...battle, angle: Number(event.target.value) })} className="bgc-aim bgc:mt-1 bgc:w-full"/>
             </label>
             <label className="bgc:text-sm">
               Power {battle.power}%
-              <input type="range" min={1} max={100} value={battle.power} onChange={(event) => setBattle({ ...battle, power: Number(event.target.value) })} className="bgc:mt-1 bgc:w-full" style={{ accentColor: '#e4b15a' }}/>
+              <input type="range" min={1} max={100} value={battle.power} onChange={(event) => setBattle({ ...battle, power: Number(event.target.value) })} className="bgc-aim bgc:mt-1 bgc:w-full"/>
             </label>
           </div>
           <div className="bgc:mt-3 bgc:grid bgc:grid-cols-2 bgc:gap-2 bgc:sm:grid-cols-3">

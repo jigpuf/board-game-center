@@ -132,7 +132,7 @@ function Table({ game, onGuess }: { game: HangmanState; onGuess: (letter: string
   return (
     <div className="bgc:mx-auto bgc:grid bgc:max-w-3xl bgc:items-center bgc:gap-4 bgc:lg:grid-cols-[220px_1fr]">
       <Gallows misses={missCount} />
-      <div>
+      <div className="bgc:text-center bgc:lg:text-left">
         <p className="bgc:text-sm bgc:uppercase bgc:tracking-[0.16em] bgc:text-brass">
           {game.category}
           {game.hint ? ` · ${game.hint}` : ''}

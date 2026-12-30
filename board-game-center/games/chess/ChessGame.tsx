@@ -1,4 +1,5 @@
 import { chessManual } from './manual'
+import { ChessPiece } from './pieces'
 import type { PieceSymbol, Square } from 'chess.js'
 import { useState } from 'react'
 import { GameShell } from '../../components/GameShell'
@@ -18,11 +19,6 @@ import {
 } from './logic'
 
 const info = gameById('chess')
-const GLYPH: Record<'w' | 'b', Record<PieceSymbol, string>> = {
-  w: { k: '♔', q: '♕', r: '♖', b: '♗', n: '♘', p: '♙' },
-  b: { k: '♚', q: '♛', r: '♜', b: '♝', n: '♞', p: '♟' },
-}
-const PIECE_FONT = '"Noto Sans Symbols 2", "Noto Sans Symbols", "Segoe UI Symbol", "Apple Symbols", "DejaVu Sans", serif'
 const FILES = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h']
 
 export function ChessGame() {
@@ -75,11 +71,11 @@ export function ChessGame() {
         setPending(null)
       }}
       aside={
-        <div className="bgc:rounded-3xl bgc:border bgc:border-white/10 bgc:bg-parlor/80 bgc:p-4">
-          <h2 className="bgc:font-display bgc:text-2xl">Score sheet</h2>
-          <Captured label="White took" pieces={lost.b} light={false} />
-          <Captured label="Black took" pieces={lost.w} light />
-          <ol className="bgc:mt-4 bgc:max-h-80 bgc:space-y-1 bgc:overflow-y-auto bgc:text-sm bgc:text-cream-dim">
+        <div className="bgc:rounded-3xl bgc:border bgc:border-white/10 bgc:bg-parlor/80 bgc:p-3">
+          <h2 className="bgc:font-display bgc:text-xl">Score sheet</h2>
+          <Captured label="White took" pieces={lost.b} color="b" />
+          <Captured label="Black took" pieces={lost.w} color="w" />
+          <ol className="bgc:mt-2 bgc:max-h-80 bgc:space-y-0.5 bgc:overflow-y-auto bgc:text-sm bgc:text-cream-dim">
             {state.history.length === 0 ? <li>No moves yet.</li> : null}
             {Array.from({ length: Math.ceil(state.history.length / 2) }, (_, index) => (
               <li key={index} className="bgc:grid bgc:grid-cols-[2rem_1fr_1fr] bgc:gap-2">
@@ -138,7 +134,9 @@ export function ChessGame() {
                           )}
                         />
                       ) : null}
-                      {cell.piece ? <PieceMark color={cell.piece.color} type={cell.piece.type} /> : null}
+                      {cell.piece ? <span className="bgc:relative bgc:z-10 bgc:flex bgc:h-full bgc:w-full bgc:items-center bgc:justify-center">
+                        <ChessPiece color={cell.piece.color} type={cell.piece.type} />
+                      </span> : null}
                     </button>
                   )
                 }),
@@ -161,9 +159,11 @@ export function ChessGame() {
                         key={piece}
                         type="button"
                         onClick={() => commit(pending.from, pending.to, piece)}
-                        className="bgc:flex bgc:h-12 bgc:w-12 bgc:items-center bgc:justify-center bgc:rounded-full bgc:bg-cream bgc:text-ink"
+                        className="bgc:flex bgc:h-14 bgc:w-14 bgc:items-center bgc:justify-center bgc:rounded-2xl bgc:bg-[#3e7a57]"
                       >
-                        <PieceMark color="b" type={piece} />
+                        <span style={{ display: 'block', width: 40, height: 40 }}>
+                          <ChessPiece color={state.turn} type={piece} />
+                        </span>
                       </button>
                     ))}
                   </div>
@@ -178,38 +178,21 @@ export function ChessGame() {
   )
 }
 
-function PieceMark({ color, type, compact = false }: { color: 'w' | 'b'; type: PieceSymbol; compact?: boolean }) {
+function Captured({ label, pieces, color }: { label: string; pieces: PieceSymbol[]; color: 'w' | 'b' }) {
   return (
-    <span
-      aria-hidden
-      className="bgc:pointer-events-none bgc:relative bgc:z-10 bgc:leading-none"
-      style={{
-        fontFamily: PIECE_FONT,
-        fontSize: compact ? '1.05rem' : 'clamp(1.35rem, 6.4vw, 2.55rem)',
-        color: color === 'w' ? '#f7f1e4' : '#1b2420',
-        textShadow: color === 'w' ? '0 0 1px #1b2420, 0 1px 0 #1b2420, 0 0 2px #1b2420' : '0 1px 0 rgba(255,255,255,0.28)',
-      }}
-    >
-      {GLYPH[color][type]}
-    </span>
-  )
-}
-
-function Captured({ label, pieces, light }: { label: string; pieces: PieceSymbol[]; light: boolean }) {
-  return (
-    <div className="bgc:mt-3">
-      <p className="bgc:text-xs bgc:uppercase bgc:tracking-wide bgc:text-cream-dim">{label}</p>
-      <div className="bgc:mt-1 bgc:flex bgc:flex-wrap bgc:gap-1">
+    <div className="bgc:mt-2 bgc:flex bgc:items-center bgc:gap-2">
+      <p className="bgc:w-[5.6rem] bgc:shrink-0 bgc:text-xs bgc:uppercase bgc:tracking-wide bgc:text-cream-dim">{label}</p>
+      <div className="bgc:flex bgc:min-w-0 bgc:flex-wrap bgc:items-center bgc:gap-0.5">
         {pieces.length === 0 ? <span className="bgc:text-sm bgc:text-cream-dim">None</span> : null}
         {pieces.map((piece, index) => (
           <span
             key={`${piece}-${index}`}
             className={cn(
-              'bgc:flex bgc:h-7 bgc:w-7 bgc:items-center bgc:justify-center bgc:rounded-full',
-              light ? 'bgc:bg-cream bgc:text-ink' : 'bgc:bg-[#1b2420] bgc:text-cream',
+              'bgc:flex bgc:h-7 bgc:w-7 bgc:items-center bgc:justify-center bgc:rounded-md',
+              color === 'w' ? 'bgc:bg-[#3e7a57]' : 'bgc:bg-[#efe6d4]',
             )}
           >
-            <PieceMark color={light ? 'b' : 'w'} type={piece} compact />
+            <ChessPiece color={color} type={piece} className="bgc:h-6 bgc:w-6" />
           </span>
         ))}
       </div>

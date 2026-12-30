@@ -32,7 +32,6 @@ export function CarcassonneGame() {
       status={game ? (game.phase === 'over' ? 'Scored' : game.players[game.turn]!.name) : 'Choose players'}
       manual={carcassonneManual}
       onRestart={() => setGame(null)}
-      aside={game ? <Scoreboard game={game} /> : undefined}
     >
       {!game ? (
         <div className="bgc:mx-auto bgc:max-w-lg bgc:rounded-3xl bgc:border bgc:border-white/10 bgc:bg-parlor/80 bgc:p-5">
@@ -59,7 +58,7 @@ export function CarcassonneGame() {
 
 function Scoreboard({ game }: { game: CarcassonneState }) {
   return (
-    <div className="bgc:space-y-3">
+    <div className="bgc:w-full bgc:space-y-2">
       <p className="bgc:text-sm bgc:text-cream-dim">{game.deck.length} tiles left</p>
       {game.players.map((player, index) => (
         <div key={player.name} className={`bgc:flex bgc:items-center bgc:justify-between bgc:gap-2 bgc:rounded-2xl bgc:px-3 bgc:py-2 ${index === game.turn && game.phase !== 'over' ? 'bgc:bg-white/10' : ''}`}>
@@ -80,9 +79,9 @@ function Table({ game, zoom, onZoom, onGame }: { game: CarcassonneState; zoom: n
   const spots = game.current && game.phase === 'place' ? legalCells(game.placed, game.current) : []
   const meeples = game.phase === 'meeple' ? legalMeeples(game) : []
   return (
-    <div>
-      <div className="bgc:mb-3 bgc:flex bgc:flex-col bgc:gap-3">
-        <div className="bgc:flex bgc:flex-wrap bgc:items-center bgc:gap-3">
+    <div className="bgc:mx-auto bgc:flex bgc:w-fit bgc:max-w-full bgc:flex-col bgc:items-stretch bgc:gap-3">
+      <div className="bgc:flex bgc:flex-col bgc:gap-3">
+        <div className="bgc:flex bgc:flex-wrap bgc:items-center bgc:justify-center bgc:gap-3">
           {game.current ? (
             <button type="button" onClick={() => onGame(rotateCurrent(game))} className="bgc:rounded-2xl bgc:bg-white/5 bgc:p-2" aria-label="Rotate tile">
               <TileFace tile={game.current} size={96} />
@@ -106,6 +105,7 @@ function Table({ game, zoom, onZoom, onGame }: { game: CarcassonneState; zoom: n
         ) : null}
       </div>
       <Board game={game} zoom={zoom} spots={spots} onPlace={(x, y) => onGame(placeTile(game, x, y))} />
+      <Scoreboard game={game} />
     </div>
   )
 }
@@ -120,7 +120,7 @@ function Board({ game, zoom, spots, onPlace }: { game: CarcassonneState; zoom: n
   const maxY = Math.max(...ys) + 1
   const size = Math.round(76 * zoom)
   return (
-    <div className="bgc:mx-auto bgc:max-h-[70vh] bgc:w-fit bgc:max-w-full bgc:overflow-auto bgc:rounded-2xl bgc:border bgc:border-white/10 bgc:bg-[#243028] bgc:p-3">
+    <div className="bgc:max-h-[70vh] bgc:w-full bgc:overflow-auto bgc:rounded-2xl bgc:border bgc:border-white/10 bgc:bg-[#243028] bgc:p-3">
       <div className="bgc:relative" style={{ width: (maxX - minX + 1) * size, height: (maxY - minY + 1) * size }}>
         {spots.map((spot) => (
           <button

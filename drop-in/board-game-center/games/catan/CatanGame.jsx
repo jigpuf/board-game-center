@@ -212,12 +212,17 @@ function TradeResponse({ game, onAccept, onDecline }) {
 }
 function ScoreList({ game, viewer }) {
     const score = scoreBreakdown(game, viewer);
-    return (<dl className="bgc:mt-4 bgc:grid bgc:grid-cols-2 bgc:gap-1 bgc:text-xs bgc:text-cream-dim">
-      <dt>Settlements</dt><dd>{score.settlements}</dd>
-      <dt>Cities</dt><dd>{score.cities}</dd>
-      <dt>Longest road</dt><dd>{score.longest ? '2' : '—'}</dd>
-      <dt>Largest army</dt><dd>{score.army ? '2' : '—'}</dd>
-      <dt>Hidden cards</dt><dd>{score.cards}</dd>
+    return (<dl className="bgc:mt-3 bgc:space-y-0.5 bgc:text-xs">
+      {[
+            ['Settlements', String(score.settlements)],
+            ['Cities', String(score.cities)],
+            ['Longest road', score.longest ? '2' : '—'],
+            ['Largest army', score.army ? '2' : '—'],
+            ['Hidden cards', String(score.cards)],
+        ].map(([label, value]) => (<div key={label} className="bgc:flex bgc:items-baseline bgc:gap-3">
+          <dt className="bgc:text-cream-dim">{label}</dt>
+          <dd className="bgc:text-cream">{value}</dd>
+        </div>))}
     </dl>);
 }
 function Hand({ resources }) {
@@ -249,13 +254,21 @@ function formatPile(value) {
     return parts.join(', ') || 'nothing';
 }
 function BoardView({ game, roads, settlements, cities, onEdge, onVertex, onHex, }) {
-    const points = [...game.board.vertices, ...game.board.harbors];
-    const minX = Math.min(...points.map((point) => point.x)) - 2.5;
-    const maxX = Math.max(...points.map((point) => point.x)) + 2.5;
-    const minY = Math.min(...points.map((point) => point.y)) - 1.35;
-    const maxY = Math.max(...points.map((point) => point.y)) + 1.35;
     const cx = game.board.hexes.reduce((sum, hex) => sum + hex.x, 0) / game.board.hexes.length;
     const cy = game.board.hexes.reduce((sum, hex) => sum + hex.y, 0) / game.board.hexes.length;
+    const harborMarks = game.board.harbors.map((harbor) => harborMark(harbor, cx, cy));
+    const xs = [
+        ...game.board.vertices.map((point) => point.x),
+        ...harborMarks.flatMap((mark) => [mark.left, mark.right]),
+    ];
+    const ys = [
+        ...game.board.vertices.map((point) => point.y),
+        ...harborMarks.flatMap((mark) => [mark.top, mark.bottom]),
+    ];
+    const minX = Math.min(...xs) - 0.28;
+    const maxX = Math.max(...xs) + 0.28;
+    const minY = Math.min(...ys) - 0.28;
+    const maxY = Math.max(...ys) + 0.28;
     const roadSet = new Set(roads);
     const settlementSet = new Set(settlements);
     const citySet = new Set(cities);
@@ -270,14 +283,18 @@ function BoardView({ game, roads, settlements, cities, onEdge, onVertex, onHex, 
             </>) : null}
           {game.robber === hex.id ? <circle cx={hex.x} cy={hex.y + (hex.number ? 0.55 : 0)} r="0.22" fill="#1b2420" stroke="#e4b15a" strokeWidth="0.04"/> : null}
         </g>))}
-      {game.board.harbors.map((harbor) => {
-            const dx = harbor.x - cx;
-            const dy = harbor.y - cy;
-            const len = Math.hypot(dx, dy) || 1;
-            const anchor = dx > 0.45 ? 'start' : dx < -0.45 ? 'end' : 'middle';
-            return (<text key={harbor.id} x={harbor.x + (dx / len) * 0.38} y={harbor.y + (dy / len) * 0.38 + 0.1} textAnchor={anchor} fontSize="0.28" fontWeight="700" fill="#f6f0e6" className="bgc:pointer-events-none">
-            {harborLabel(harbor.kind)}
-          </text>);
+      {harborMarks.map((mark) => {
+            const [startId, endId] = mark.harbor.vertexIds;
+            const start = game.board.vertices[startId];
+            const end = game.board.vertices[endId];
+            return (<g key={mark.harbor.id} className="bgc:pointer-events-none">
+            <line x1={start.x} y1={start.y} x2={mark.harbor.x} y2={mark.harbor.y} stroke="#e4d3b0" strokeWidth="0.07" strokeLinecap="round"/>
+            <line x1={end.x} y1={end.y} x2={mark.harbor.x} y2={mark.harbor.y} stroke="#e4d3b0" strokeWidth="0.07" strokeLinecap="round"/>
+            <circle cx={mark.harbor.x} cy={mark.harbor.y} r="0.11" fill="#c4a46a" stroke="#f6f0e6" strokeWidth="0.03"/>
+            <text x={mark.x} y={mark.y} textAnchor={mark.anchor} fontSize="0.26" fontWeight="700" fill="#f6f0e6" stroke="#143e5c" strokeWidth="0.06" paintOrder="stroke">
+              {mark.label}
+            </text>
+          </g>);
         })}
       {game.board.edges.map((edge) => {
             const [start, end] = edge.vertexIds;
@@ -288,11 +305,26 @@ function BoardView({ game, roads, settlements, cities, onEdge, onVertex, onHex, 
             const building = game.buildings[vertex.id];
             const target = settlementSet.has(vertex.id) || citySet.has(vertex.id);
             return (<g key={vertex.id} onClick={() => target && onVertex(vertex.id)} className={target ? 'bgc:cursor-pointer' : ''}>
-            {target ? <circle cx={vertex.x} cy={vertex.y} r="0.34" fill="#e4b15a" fillOpacity="0.35" stroke="#e4b15a" strokeWidth="0.05"/> : null}
+            {target ? (<>
+                <circle cx={vertex.x} cy={vertex.y} r="0.42" fill="transparent"/>
+                <circle cx={vertex.x} cy={vertex.y} r="0.24" fill="#e4b15a" fillOpacity="0.18" stroke="#f0d7a2" strokeWidth="0.035"/>
+              </>) : null}
             {building ? (<circle cx={vertex.x} cy={vertex.y} r={building.kind === 'city' ? 0.2 : 0.15} fill={game.players[building.player].color} stroke="#241c16" strokeWidth="0.04"/>) : null}
           </g>);
         })}
     </svg>);
+}
+function harborMark(harbor, cx, cy) {
+    const label = harborLabel(harbor.kind);
+    const dx = harbor.x - cx;
+    const dy = harbor.y - cy;
+    const len = Math.hypot(dx, dy) || 1;
+    const anchor = dx > 0.35 ? 'start' : dx < -0.35 ? 'end' : 'middle';
+    const x = harbor.x + (dx / len) * 0.48;
+    const y = harbor.y + (dy / len) * 0.48 + (Math.abs(dx) < 0.35 ? (dy < 0 ? -0.06 : 0.2) : 0.08);
+    const width = Math.max(0.42, label.length * 0.145);
+    const left = anchor === 'start' ? x : anchor === 'end' ? x - width : x - width / 2;
+    return { harbor, label, x, y, anchor, left, right: left + width, top: y - 0.24, bottom: y + 0.08 };
 }
 function Setup({ count, names, onCount, onName, onStart, }) {
     return (<div className="bgc:mx-auto bgc:max-w-lg bgc:rounded-3xl bgc:border bgc:border-white/10 bgc:bg-parlor/80 bgc:p-6">
